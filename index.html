@@ -1109,7 +1109,7 @@
     [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84].forEach((note, i) => khim(note, t + i * 0.06, 0.35, out));
     // and the angels sing a chord
     const swell = vowel(out);
-    [60, 64, 67, 72].forEach(note => voice(note, t + 0.2, 2.8, 0.16, swell));
+    [60, 64, 67, 72].forEach(note => voice(note, t + 0.2, 2.8, 0.22, swell));
   }
 
   // "aah" filter: three vowel resonances, so plain tones sound sung
@@ -1159,7 +1159,7 @@
 
   // choir chord under the tune: root, fifth and octave
   function choir(root, t, len) {
-    for (const step of [12, 19, 24]) voice(root + step, t, len, 0.12, choirIn);
+    for (const step of [12, 19, 24]) voice(root + step, t, len, 0.18, choirIn);
   }
 
   // fading noise = the echo of a big room
