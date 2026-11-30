@@ -11,3 +11,5 @@ export function GET() {
     }
   });
 }
+
+export const HEAD = GET;
