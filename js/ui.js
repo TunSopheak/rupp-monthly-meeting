@@ -2,6 +2,9 @@
 
 export const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// phones and small screens get fewer effects (same rule as the end of css/main.css)
+export const lightMode = matchMedia('(hover: none), (max-width: 700px)').matches;
+
 // 6 -> ៦
 export const khNum = n => String(n).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d]);
 

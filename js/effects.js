@@ -1,10 +1,11 @@
 // Decorations: falling feathers, confetti, sparkles, cards appearing on scroll.
-import { icon, reducedMotion } from './ui.js';
+import { icon, reducedMotion, lightMode } from './ui.js';
 
 // feathers and gold sparkles drifting down the screen
 export function floatingFeathers() {
   const layer = document.getElementById('floats');
-  for (let i = 0; i < 16; i++) {
+  const count = lightMode ? 8 : 16;
+  for (let i = 0; i < count; i++) {
     const feather = i % 3 !== 2;
     const drop = document.createElement('span');
     const sway = document.createElement('i');
@@ -28,7 +29,8 @@ export function floatingFeathers() {
 // confetti pop from the middle of the screen
 export function confetti() {
   const colors = ['#F9C021', '#FFE08A', '#F7941D', '#fff', '#ff8fab'];
-  for (let i = 0; i < 70; i++) {
+  const count = lightMode ? 35 : 70;
+  for (let i = 0; i < count; i++) {
     const c = document.createElement('div');
     c.className = 'confetti';
     c.style.background = colors[i % colors.length];
@@ -49,7 +51,8 @@ export const GOLD = [['spark', '#F9C021'], ['spark', '#FFE08A'], ['heart-fill', 
 export function sparkles(from, kinds = HEARTS) {
   if (reducedMotion) return;
   const r = from.getBoundingClientRect();
-  for (let i = 0; i < 14; i++) {
+  const count = lightMode ? 8 : 14;
+  for (let i = 0; i < count; i++) {
     const [id, color] = kinds[i % kinds.length];
     const p = icon(id, 'particle');
     p.style.color = color;

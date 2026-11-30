@@ -37,6 +37,7 @@ export function setupEnvelope(onOpen) {
     }, 1700);
     setTimeout(() => {
       intro.classList.add('hide');
+      setTimeout(() => { intro.hidden = true; }, 900); // after the fade, stop its animations completely
       letter.classList.add('show');
       document.body.classList.add('reading');
       revealOnScroll();
