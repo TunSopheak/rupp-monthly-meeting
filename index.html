@@ -62,29 +62,57 @@
   .hello span{color:var(--orange)}
   @keyframes bob{50%{transform:translateY(-6px)}}
 
-  .envelope{position:relative;width:min(300px,78vw);aspect-ratio:3/2;cursor:pointer;animation:wiggle 2.8s ease-in-out infinite;filter:drop-shadow(0 18px 25px rgba(247,148,29,.25))}
-  @keyframes wiggle{0%,100%{transform:rotate(0)}10%{transform:rotate(-3deg)}20%{transform:rotate(3deg)}30%{transform:rotate(0)}}
-  .envelope.opening{animation:none}
+  /* drops in, then floats; the envelope inside tilts toward your finger */
+  .env-wrap{perspective:900px;animation:dropIn .9s cubic-bezier(.3,1.5,.5,1) both, float 3.2s ease-in-out .9s infinite}
+  @keyframes dropIn{0%{transform:translateY(-110vh) rotate(-25deg)}100%{transform:none}}
+  @keyframes float{0%,100%{transform:none}50%{transform:translateY(-8px) rotate(1.5deg)}}
+  .env-wrap.open{animation:none}
+  .envelope{position:relative;width:min(300px,78vw);aspect-ratio:3/2;cursor:pointer;perspective:800px;
+    filter:drop-shadow(0 18px 25px rgba(247,148,29,.25));-webkit-tap-highlight-color:transparent;
+    transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--s,1));transition:transform .25s ease-out}
+  .envelope.pressed{--s:.94}
+  .envelope.zoom{transform:scale(2.2) translateY(-8%);opacity:0;transition:transform .7s ease-in, opacity .5s ease-in .2s}
   .env-back{position:absolute;inset:0;background:#FFC98B;border-radius:14px}
-  .env-letter{position:absolute;left:8%;right:8%;top:8%;bottom:8%;background:var(--cream);border-radius:10px;
+  .env-letter{position:absolute;left:8%;right:8%;top:8%;bottom:8%;background:var(--cream);border-radius:10px;z-index:1;
     display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--orange);font-size:15px;
-    transition:transform 1s cubic-bezier(.3,1.4,.5,1) .5s}
-  .env-front{position:absolute;inset:0;border-radius:14px;overflow:hidden}
+    transition:transform .9s cubic-bezier(.3,1.4,.5,1) .7s}
+  .env-to{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);z-index:4;max-width:84%;background:#fff;border-radius:999px;
+    padding:0 14px;font-size:13px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    box-shadow:0 3px 8px rgba(0,0,0,.08);transition:opacity .3s}
+  .env-to span{color:var(--orange)}
+  .envelope.opening .env-to{opacity:0}
+  /* light sweeping across */
+  .env-shine{position:absolute;inset:0;border-radius:14px;overflow:hidden;pointer-events:none;z-index:5}
+  .env-shine::after{content:"";position:absolute;top:-20%;bottom:-20%;width:35%;left:-60%;transform:skewX(-20deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 3.6s ease-in-out 1.2s infinite}
+  @keyframes shine{0%{left:-60%}45%,100%{left:130%}}
+  .envelope.opening .env-shine{display:none}
+  .env-front{position:absolute;inset:0;border-radius:14px;overflow:hidden;z-index:2}
   .env-front::before,.env-front::after{content:"";position:absolute;bottom:0;width:0;height:0;border-bottom:calc(min(300px,78vw)*0.42) solid #FFB561}
   .env-front::before{left:0;border-right:calc(min(300px,78vw)*0.55) solid transparent}
   .env-front::after{right:0;border-left:calc(min(300px,78vw)*0.55) solid transparent}
-  .env-flap{position:absolute;top:0;left:0;right:0;height:62%;transform-origin:top;transition:transform .6s ease;z-index:3}
+  .env-flap{position:absolute;top:0;left:0;right:0;height:62%;transform-origin:top;transition:transform .6s ease .25s, z-index 0s .55s;z-index:3}
   .env-flap svg{width:100%;height:100%;display:block}
   .seal{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;
     background:radial-gradient(circle at 35% 35%,#ff8fab,#e85d82);display:flex;align-items:center;justify-content:center;
     font-size:26px;z-index:4;box-shadow:0 4px 10px rgba(232,93,130,.4);animation:pulse 1.6s ease-in-out infinite;transition:transform .4s, opacity .4s}
   @keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.1)}}
-  .envelope.opening .seal{opacity:0;transform:translate(-50%,-50%) scale(0)}
+  /* ring that says "tap here" */
+  .seal::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid #ff8fab;animation:ring 1.6s ease-out infinite}
+  @keyframes ring{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+  .envelope.pressed .seal{box-shadow:0 0 0 8px rgba(255,143,171,.35),0 4px 10px rgba(232,93,130,.4)}
+  .envelope.opening .seal{animation:sealPop .45s ease-in forwards}
+  .envelope.opening .seal::after{display:none}
+  @keyframes sealPop{40%{transform:translate(-50%,-50%) scale(1.5) rotate(-15deg)}100%{transform:translate(-50%,-50%) scale(0) rotate(40deg);opacity:0}}
   .envelope.opening .env-flap{transform:rotateX(180deg);z-index:0}
-  .envelope.opening .env-letter{transform:translateY(-60%)}
+  .envelope.opening .env-letter{transform:translateY(-62%)}
   .tap{margin-top:30px;background:#fff;padding:10px 24px;border-radius:999px;font-weight:700;font-size:15px;
     box-shadow:0 6px 18px rgba(0,0,0,.08);color:var(--orange);border:none;font-family:inherit;cursor:pointer;animation:bob 2s ease-in-out infinite .3s}
   .env-step{display:flex;flex-direction:column;align-items:center;margin:auto 0}
+  .env-step .hello,.env-step .tap,.env-step .not-me{transition:opacity .3s}
+  .env-step.opening .hello,.env-step.opening .tap,.env-step.opening .not-me{opacity:0;pointer-events:none}
+  .who.leave .who-card{animation:leave .35s ease-in forwards}
+  @keyframes leave{to{transform:translateY(30px) scale(.85);opacity:0}}
   .env-step[hidden],.who[hidden]{display:none}
   .not-me{margin-top:16px;font-size:13px;color:#9a8580;background:none;border:none;font-family:inherit;cursor:pointer}
   .not-me u{color:var(--orange);font-weight:700;text-decoration:none}
@@ -237,22 +265,26 @@
       <span class="who-bear">🐻</span>
       <h2 class="who-title">សូមបញ្ចូលឈ្មោះរបស់អ្នក</h2>
       <input class="who-name" id="whoName" maxlength="60" placeholder="ឧ. ទុន សុភ័ក្ខ" autocomplete="name" aria-label="ឈ្មោះ">
-      <button class="btn primary who-go">បើកសំបុត្រ 💌</button>
+      <button class="btn primary who-go">ទទួលសំបុត្រ 💌</button>
       <p class="who-note">ឈ្មោះប្រើសម្រាប់កត់ត្រាការចូលរួមប៉ុណ្ណោះ</p>
     </div>
   </form>
 
   <!-- step 2: the envelope -->
   <div class="env-step" id="envStep" hidden>
-    <p class="hello" id="hello">សួស្តីប្អូនៗ និងបងៗ! <span>អ្នកមានសំបុត្រមួយ</span> 💌</p>
-    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="ចុចដើម្បីបើកសំបុត្រ">
-      <div class="env-back"></div>
-      <div class="env-letter">ប្រជុំខែធ្នូ ✨</div>
-      <div class="env-front"></div>
-      <div class="env-flap">
-        <svg viewBox="0 0 300 124" preserveAspectRatio="none"><path d="M0 0 H300 L150 124 Z" fill="#FFA94D"/></svg>
+    <p class="hello">អ្នកមានសំបុត្រមួយ 💌</p>
+    <div class="env-wrap" id="envWrap">
+      <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="ចុចដើម្បីបើកសំបុត្រ">
+        <div class="env-back"></div>
+        <div class="env-letter">ប្រជុំខែធ្នូ ✨</div>
+        <div class="env-front"></div>
+        <div class="env-to">ជូន៖ <span id="envTo"></span></div>
+        <div class="env-flap">
+          <svg viewBox="0 0 300 124" preserveAspectRatio="none"><path d="M0 0 H300 L150 124 Z" fill="#FFA94D"/></svg>
+        </div>
+        <div class="seal" id="seal">🧡</div>
+        <div class="env-shine"></div>
       </div>
-      <div class="seal">🧡</div>
     </div>
     <button class="tap" id="tapBtn">👆 ចុចដើម្បីបើក</button>
     <button class="not-me" id="notMe"></button>
@@ -400,10 +432,9 @@
 
   function showEnvelope() {
     who.hidden = true;
+    who.classList.remove('leave');
     envStep.hidden = false;
-    const nameEl = document.createElement('span');
-    nameEl.textContent = myName;
-    document.getElementById('hello').replaceChildren('សួស្តី ', nameEl, '! អ្នកមានសំបុត្រមួយ 💌');
+    document.getElementById('envTo').textContent = myName;
     const change = document.createElement('u');
     change.textContent = 'ប្ដូរ';
     document.getElementById('notMe').replaceChildren(`មិនមែន ${myName}? `, change);
@@ -427,8 +458,10 @@
     }
     myName = name;
     localStorage.setItem(NAME_KEY, myName);
-    showEnvelope();
-    openLetter();
+    nameInput.blur();
+    // the card flies away, then the envelope drops in and waits for a tap
+    who.classList.add('leave');
+    setTimeout(showEnvelope, 350);
   });
   nameInput.addEventListener('animationend', () => nameInput.classList.remove('shake'));
   document.getElementById('notMe').addEventListener('click', () => {
@@ -449,8 +482,9 @@
     }).catch(() => {});
   }
 
-  // open the envelope
+  // open the envelope: seal pops, flap opens, letter rises, then we zoom in
   const envelope = document.getElementById('envelope');
+  const envWrap = document.getElementById('envWrap');
   const intro = document.getElementById('intro');
   const letter = document.getElementById('letter');
   let opened = false;
@@ -461,17 +495,47 @@
     startMusic();
     trackOpen();
     restoreRsvp();
+    if (navigator.vibrate) navigator.vibrate(25);
+
+    envelope.classList.remove('pressed');
+    envelope.style.setProperty('--rx', '0deg');
+    envelope.style.setProperty('--ry', '0deg');
+    envWrap.classList.add('open');
+    envStep.classList.add('opening');
     envelope.classList.add('opening');
-    setTimeout(burst, 700);
+    hearts(document.getElementById('seal'));
+    setTimeout(burst, 900);
+    setTimeout(() => envelope.classList.add('zoom'), 1700);
     setTimeout(() => {
       intro.classList.add('hide');
       letter.classList.add('show');
       window.scrollTo(0, 0);
-    }, 1500);
+    }, 2200);
   }
   envelope.addEventListener('click', openLetter);
   envelope.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') openLetter(); });
   document.getElementById('tapBtn').addEventListener('click', openLetter);
+
+  // press feedback
+  envelope.addEventListener('pointerdown', () => { if (!opened) envelope.classList.add('pressed'); });
+  for (const type of ['pointerup', 'pointerleave', 'pointercancel']) {
+    envelope.addEventListener(type, () => envelope.classList.remove('pressed'));
+  }
+
+  // tilt toward the mouse or finger
+  intro.addEventListener('pointermove', e => {
+    if (opened || reducedMotion || envStep.hidden) return;
+    const r = envelope.getBoundingClientRect();
+    const limit = v => Math.max(-1, Math.min(1, v));
+    const x = limit((e.clientX - r.left - r.width / 2) / r.width);
+    const y = limit((e.clientY - r.top - r.height / 2) / r.height);
+    envelope.style.setProperty('--ry', x * 18 + 'deg');
+    envelope.style.setProperty('--rx', -y * 18 + 'deg');
+  });
+  intro.addEventListener('pointerleave', () => {
+    envelope.style.setProperty('--rx', '0deg');
+    envelope.style.setProperty('--ry', '0deg');
+  });
 
   // confetti pop
   function burst() {
