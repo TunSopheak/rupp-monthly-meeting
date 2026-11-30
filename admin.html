@@ -22,20 +22,25 @@
   [hidden]{display:none!important}
 
   header{text-align:center;margin-bottom:16px}
-  header h1{font-size:21px;font-weight:900;color:#d9711a}
+  .i{width:1.15em;height:1.15em;flex:none;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .chip{width:40px;height:40px;border-radius:50%;display:inline-grid;place-items:center;color:#B7791F;
+    background:linear-gradient(135deg,#FFF6D6,#FFE08A);box-shadow:0 3px 8px rgba(214,160,40,.25)}
+  .chip .i{width:24px;height:24px}
+  header h1{display:flex;align-items:center;justify-content:center;gap:10px;font-size:21px;font-weight:900;color:#d9711a}
   header p{font-size:13px;color:#7a6660}
 
   .card{background:#fff;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px rgba(247,148,29,.1)}
   .card h2{font-size:16px;font-weight:900;color:var(--navy);margin-bottom:8px}
 
   .login{max-width:340px;margin:40px auto;text-align:center}
-  .login .ic{font-size:40px}
+  .login .chip{width:56px;height:56px}
+  .login .chip .i{width:30px;height:30px}
   input[type=password]{width:100%;font-family:inherit;font-size:16px;padding:10px 16px;border-radius:999px;border:2px solid var(--peach);
     background:var(--cream);outline:none;margin:10px 0}
   input[type=password]:focus{border-color:var(--orange)}
   .err{color:#d6336c;font-size:13.5px;min-height:1.8em}
 
-  .btn{font-family:inherit;font-weight:700;font-size:14px;border:none;border-radius:999px;padding:8px 16px;cursor:pointer;
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;font-weight:700;font-size:14px;border:none;border-radius:999px;padding:8px 16px;cursor:pointer;
     background:#fff;color:var(--orange);box-shadow:0 4px 12px rgba(0,0,0,.07);transition:transform .15s}
   .btn:active{transform:scale(.95)}
   .btn.primary{background:var(--orange);color:#fff}
@@ -45,11 +50,11 @@
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
   .stat{border-radius:18px;padding:10px 6px;text-align:center}
   .stat b{display:block;font-size:26px;font-weight:900;line-height:1.4;color:var(--navy)}
-  .stat small{font-size:12.5px}
+  .stat small{font-size:12.5px;display:inline-flex;align-items:center;gap:4px}
   .s1{background:var(--peach)} .s2{background:var(--mint)} .s3{background:var(--pink)}
 
   .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-  .filter{font-family:inherit;font-size:13.5px;border:2px solid transparent;background:var(--cream);color:var(--navy);
+  .filter{display:inline-flex;align-items:center;gap:4px;font-family:inherit;font-size:13.5px;border:2px solid transparent;background:var(--cream);color:var(--navy);
     border-radius:999px;padding:2px 12px;cursor:pointer}
   .filter.on{background:var(--orange);color:#fff}
 
@@ -65,15 +70,27 @@
 </style>
 </head>
 <body>
+<!-- icons, drawn once and reused with <use> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 21h18"/><rect x="4.5" y="12" width="4" height="9" rx="1.2"/><rect x="10" y="4" width="4" height="17" rx="1.2"/><rect x="15.5" y="8.5" width="4" height="12.5" rx="1.2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M14 4h3.5A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5H14M10 16l-4-4 4-4M6 12h10"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></symbol>
+  <symbol id="i-sorry" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 15.5c1.8-1.6 5.2-1.6 7 0M9 9.5h.01M15 9.5h.01"/></symbol>
+  <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6.5 3h11M6.5 21h11M7.5 3v2.5c0 3 4.5 4 4.5 6.5s-4.5 3.5-4.5 6.5V21M16.5 3v2.5c0 3-4.5 4-4.5 6.5s4.5 3.5 4.5 6.5V21"/></symbol>
+</svg>
 <div class="wrap">
   <header>
-    <h1>📊 លទ្ធផលប្រជុំ</h1>
+    <h1><span class="chip"><svg class="i"><use href="#i-chart"/></svg></span>លទ្ធផលប្រជុំ</h1>
     <p id="meetingName">RUPP Scholar Team</p>
   </header>
 
   <!-- login -->
   <form class="card login" id="login">
-    <div class="ic">🔐</div>
+    <div class="chip"><svg class="i"><use href="#i-lock"/></svg></div>
     <input type="password" id="pw" placeholder="ពាក្យសម្ងាត់" autocomplete="current-password" aria-label="ពាក្យសម្ងាត់" required>
     <button class="btn primary" id="loginBtn">ចូល</button>
     <p class="err" id="loginErr" role="alert"></p>
@@ -82,23 +99,23 @@
   <!-- results -->
   <section id="dash" hidden>
     <div class="tools">
-      <button class="btn" id="refresh">🔄 ផ្ទុកឡើងវិញ</button>
-      <button class="btn primary" id="csvBtn">⬇️ Export CSV</button>
-      <button class="btn" id="logout">🚪 ចេញ</button>
+      <button class="btn" id="refresh"><svg class="i"><use href="#i-refresh"/></svg>ផ្ទុកឡើងវិញ</button>
+      <button class="btn primary" id="csvBtn"><svg class="i"><use href="#i-download"/></svg>Export CSV</button>
+      <button class="btn" id="logout"><svg class="i"><use href="#i-logout"/></svg>ចេញ</button>
     </div>
 
     <div class="stats">
-      <div class="stat s1"><b id="nOpened">0</b><small>បានបើកមើល</small></div>
-      <div class="stat s2"><b id="nYes">0</b><small>✅ ចូលរួម</small></div>
-      <div class="stat s3"><b id="nNo">0</b><small>🙏 មិនចូលរួម</small></div>
+      <div class="stat s1"><b id="nOpened">0</b><small><svg class="i"><use href="#i-eye"/></svg>បានបើកមើល</small></div>
+      <div class="stat s2"><b id="nYes">0</b><small class="yes"><svg class="i"><use href="#i-check"/></svg>ចូលរួម</small></div>
+      <div class="stat s3"><b id="nNo">0</b><small class="no"><svg class="i"><use href="#i-sorry"/></svg>មិនចូលរួម</small></div>
     </div>
 
     <div class="card">
       <div class="filters" id="filters">
         <button class="filter on" data-status="all">ទាំងអស់</button>
-        <button class="filter" data-status="yes">✅ ចូលរួម</button>
-        <button class="filter" data-status="no">🙏 មិនចូលរួម</button>
-        <button class="filter" data-status="none">⏳ មិនទាន់ឆ្លើយ</button>
+        <button class="filter" data-status="yes"><svg class="i"><use href="#i-check"/></svg>ចូលរួម</button>
+        <button class="filter" data-status="no"><svg class="i"><use href="#i-sorry"/></svg>មិនចូលរួម</button>
+        <button class="filter" data-status="none"><svg class="i"><use href="#i-hourglass"/></svg>មិនទាន់ឆ្លើយ</button>
       </div>
       <div class="table-wrap">
         <table>
@@ -150,9 +167,21 @@
     render();
   }
 
-  function cell(tr, text, cls) {
+  // an <svg> showing one icon from the sprite
+  function icon(id) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    svg.setAttribute('class', 'i');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    use.setAttribute('href', '#' + id);
+    svg.append(use);
+    return svg;
+  }
+
+  function cell(tr, text, cls, iconId) {
     const td = document.createElement('td');
     td.textContent = text;
+    if (iconId) td.prepend(icon(iconId), ' ');
     if (cls) td.className = cls;
     tr.append(td);
   }
@@ -174,9 +203,9 @@
       const tr = document.createElement('tr');
       cell(tr, r.name);
       cell(tr, time(r.view?.first), 'nowrap');
-      if (r.status === 'yes') cell(tr, '✅ ចូលរួម', 'yes nowrap');
-      else if (r.status === 'no') cell(tr, '🙏 មិនចូលរួម', 'no nowrap');
-      else cell(tr, '⏳', 'wait');
+      if (r.status === 'yes') cell(tr, 'ចូលរួម', 'yes nowrap', 'i-check');
+      else if (r.status === 'no') cell(tr, 'មិនចូលរួម', 'no nowrap', 'i-sorry');
+      else cell(tr, '', 'wait', 'i-hourglass');
       cell(tr, r.rsvp?.reason || '', 'reason');
       return tr;
     }));
