@@ -42,40 +42,44 @@
   body{
     font-family:"Khmer OS Battambang","Battambang",sans-serif;
     color:var(--ink);
-    background:linear-gradient(160deg,#FFF3E4 0%,#FFE3EC 50%,#E4F0FF 100%);
+    background:linear-gradient(180deg,#FFF6E6 0%,#FFF0F2 55%,#EEF4FF 100%);
     background-attachment:fixed;
     overflow-x:hidden; line-height:1.9;
   }
 
-  /* floating snow / sparkles */
-  .float-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
-  .flake{position:absolute;top:-40px;font-size:18px;opacity:.75;animation:fall linear infinite}
-  @keyframes fall{
-    0%{transform:translateY(-40px) rotate(0)}
-    100%{transform:translateY(110vh) rotate(360deg)}
-  }
+  /* line icons (drawn in the sprite at the top of <body>) */
+  .i{width:1.15em;height:1.15em;flex:none;vertical-align:-.22em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-  /* ---------- envelope screen ---------- */
-  .intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;transition:opacity .8s ease, visibility .8s}
-  .intro.hide{opacity:0;visibility:hidden}
-  .intro > *{position:relative;z-index:1}
-  .hello{font-weight:700;font-size:clamp(18px,4.5vw,24px);margin-bottom:66px;text-align:center;padding:0 20px;animation:bob 2.4s ease-in-out infinite;
-    color:#8a5a12;text-shadow:0 0 18px rgba(255,236,170,.9)}
-  @keyframes bob{50%{transform:translateY(-6px)}}
-
-  /* heavenly sky: slow light rays and clouds */
-  .intro > .sky{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  /* heavenly sky behind everything: slow light rays and clouds */
+  .sky{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
     background:radial-gradient(ellipse at 50% 30%,rgba(255,250,228,.95),rgba(255,238,200,.45) 40%,transparent 72%)}
   .rays{position:absolute;left:50%;top:38%;width:140vmax;height:140vmax;transform:translate(-50%,-50%);
     background:repeating-conic-gradient(rgba(255,226,140,.32) 0deg 5deg,transparent 5deg 15deg);
     -webkit-mask-image:radial-gradient(circle,#000 0%,transparent 50%);mask-image:radial-gradient(circle,#000 0%,transparent 50%);
-    animation:spin 80s linear infinite}
+    animation:spin 80s linear infinite;transition:opacity 1.5s}
+  body.reading .rays{opacity:.45}
   @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
   .cloud{position:absolute;bottom:-50px;width:70vw;height:130px;background:#fff;border-radius:50%;filter:blur(16px);opacity:.9;
     animation:drift 16s ease-in-out infinite alternate}
   .cloud.c1{left:-20vw} .cloud.c2{left:30vw;bottom:-70px;animation-delay:-6s} .cloud.c3{left:60vw;animation-delay:-11s}
   @keyframes drift{to{transform:translateX(8vw)}}
-  .beam{position:absolute;left:50%;top:0;width:220px;height:100%;transform:translateX(-50%) scaleX(0);opacity:0;
+
+  /* feathers and sparkles drifting down, swaying like real feathers */
+  .float-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .drop{position:absolute;top:-50px;animation:fall linear infinite}
+  .drop i{display:block;height:100%;animation:sway ease-in-out infinite alternate}
+  .drop svg{display:block;width:100%;height:100%}
+  @keyframes fall{to{transform:translateY(calc(100vh + 80px))}}
+  @keyframes sway{from{transform:translateX(-22px) rotate(-28deg)}to{transform:translateX(22px) rotate(24deg)}}
+
+  /* ---------- envelope screen ---------- */
+  .intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;transition:opacity .8s ease, visibility .8s}
+  .intro.hide{opacity:0;visibility:hidden}
+  .intro > *{position:relative;z-index:1}
+  @keyframes bob{50%{transform:translateY(-6px)}}
+
+  /* light beam from above when the seal breaks */
+  .intro > .beam{position:fixed;left:50%;top:0;width:220px;height:100%;z-index:0;pointer-events:none;transform:translateX(-50%) scaleX(0);opacity:0;
     background:linear-gradient(180deg,rgba(255,248,214,.95),rgba(255,236,170,.55) 60%,transparent);filter:blur(8px);
     transition:transform .5s ease-out, opacity .5s}
   .intro.opening .beam{transform:translateX(-50%) scaleX(1);opacity:1}
@@ -83,7 +87,7 @@
   @keyframes flash{0%{opacity:0}35%{opacity:.95}100%{opacity:0}}
 
   /* comes down from the sky, then floats; the envelope inside tilts toward your finger */
-  .env-wrap{position:relative;perspective:900px;animation:descend 1.6s cubic-bezier(.2,.8,.3,1) both, float 3.2s ease-in-out 1.6s infinite}
+  .env-wrap{position:relative;margin-top:64px;perspective:900px;animation:descend 1.6s cubic-bezier(.2,.8,.3,1) both, float 3.2s ease-in-out 1.6s infinite}
   @keyframes descend{0%{transform:translateY(-60vh) scale(.5);opacity:0}60%{opacity:1}100%{transform:none}}
   @keyframes float{0%,100%{transform:none}50%{transform:translateY(-10px)}}
   .env-wrap.open{animation:none}
@@ -141,6 +145,7 @@
     background:radial-gradient(circle at 35% 30%,#FFF1B0,#F9C021 45%,#D98E0B);display:flex;align-items:center;justify-content:center;
     font-size:26px;z-index:4;border:2px solid #FFE79A;box-shadow:0 4px 12px rgba(201,130,10,.45);animation:pulse 1.6s ease-in-out infinite;transition:transform .4s, opacity .4s}
   @keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.1)}}
+  .seal svg{width:34px;height:34px;filter:drop-shadow(0 1px 1px rgba(150,90,0,.35))}
   /* ring that says "tap here" */
   .seal::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid #FFD54A;animation:ring 1.6s ease-out infinite}
   @keyframes ring{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.7);opacity:0}}
@@ -150,27 +155,38 @@
   @keyframes sealPop{40%{transform:translate(-50%,-50%) scale(1.5) rotate(-15deg)}100%{transform:translate(-50%,-50%) scale(0) rotate(40deg);opacity:0}}
   .envelope.opening .env-flap{transform:rotateX(180deg);z-index:0}
   .envelope.opening .env-letter{transform:translateY(-62%)}
-  .tap{margin-top:30px;background:#fff;padding:10px 24px;border-radius:999px;font-weight:700;font-size:15px;
-    box-shadow:0 6px 18px rgba(0,0,0,.08);color:var(--orange);border:none;font-family:inherit;cursor:pointer;animation:bob 2s ease-in-out infinite .3s}
+  .tap{margin-top:30px;background:#fff;padding:10px 24px;border-radius:999px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;gap:8px;
+    box-shadow:0 6px 18px rgba(214,160,40,.18);color:#C9771A;border:1px solid rgba(240,196,90,.5);font-family:inherit;cursor:pointer;animation:bob 2s ease-in-out infinite .3s}
   .env-step{display:flex;flex-direction:column;align-items:center;margin:auto 0}
-  .env-step .hello,.env-step .tap,.env-step .not-me{transition:opacity .3s}
-  .env-step.opening .hello,.env-step.opening .tap,.env-step.opening .not-me{opacity:0;pointer-events:none}
+  .env-step .tap,.env-step .not-me{transition:opacity .3s}
+  .env-step.opening .tap,.env-step.opening .not-me{opacity:0;pointer-events:none}
   .who.leave .who-card{animation:leave .35s ease-in forwards}
   @keyframes leave{to{transform:translateY(30px) scale(.85);opacity:0}}
   .env-step[hidden],.who[hidden]{display:none}
   .not-me{margin-top:16px;font-size:13px;color:#9a8580;background:none;border:none;font-family:inherit;cursor:pointer}
   .not-me u{color:var(--orange);font-weight:700;text-decoration:none}
 
+  /* angel crest: halo, two little wings and a gold seal */
+  .crest{position:relative;display:inline-flex;align-items:center;justify-content:center;padding-top:14px}
+  .crest::before{content:"";position:absolute;top:0;left:50%;width:34px;height:10px;transform:translateX(-50%);border-radius:50%;
+    border:3px solid #FFD54A;box-shadow:0 0 10px rgba(255,213,74,.9);animation:haloBob 2.4s ease-in-out infinite}
+  .crest .cw{width:44px;height:37px;margin:0 -6px;filter:drop-shadow(0 3px 4px rgba(201,150,40,.25))}
+  .crest .cw.l{transform-origin:100% 55%;animation:flapL 2s ease-in-out infinite}
+  .crest .cw.r{transform-origin:0 55%;animation:flapR 2s ease-in-out infinite}
+  .crest .cw.r use{transform:scaleX(-1);transform-origin:center}
+  .crest-seal{position:relative;z-index:1;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:#fff;
+    background:radial-gradient(circle at 35% 30%,#FFF1B0,#F9C021 45%,#D98E0B);border:2px solid #FFE79A;box-shadow:0 4px 12px rgba(201,130,10,.4)}
+  .crest-seal svg{width:30px;height:30px}
+
   /* ---------- name step ---------- */
   .intro{overflow-y:auto;padding:20px 0;justify-content:flex-start}
   .who{width:min(380px,90vw);margin:auto 0}
-  .who-card{background:rgba(255,255,255,.92);border-radius:28px;padding:26px 22px 20px;text-align:center;
-    box-shadow:0 14px 40px rgba(247,148,29,.18);border:2px solid #fff;animation:pop .6s cubic-bezier(.3,1.4,.5,1)}
-  .who-bear{font-size:44px;display:inline-block;animation:wave 2s ease-in-out infinite;transform-origin:70% 80%}
-  .who-title{font-size:19px;font-weight:900;color:#d9711a;margin:4px 0 16px;justify-content:center}
-  .who-name{width:100%;font-family:inherit;font-size:16px;text-align:center;padding:10px 16px;border-radius:999px;border:2px solid var(--peach);
-    background:var(--cream);color:var(--ink);outline:none;margin-bottom:14px}
-  .who-name:focus{border-color:var(--orange)}
+  .who-card{background:rgba(255,255,255,.92);border-radius:28px;padding:22px 22px 20px;text-align:center;
+    box-shadow:0 14px 40px rgba(214,160,40,.2);border:1px solid rgba(240,196,90,.5);animation:pop .6s cubic-bezier(.3,1.4,.5,1)}
+  .who-title{font-size:19px;font-weight:900;color:#C9771A;margin:8px 0 16px;justify-content:center}
+  .who-name{width:100%;font-family:inherit;font-size:16px;text-align:center;padding:10px 16px;border-radius:999px;border:2px solid #FBE3A6;
+    background:#FFFBF0;color:var(--ink);outline:none;margin-bottom:14px}
+  .who-name:focus{border-color:#F9C021}
   .who-name.shake{animation:shake .4s;border-color:#ff8fab}
   @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
   .who-go{width:100%;font-size:16px;padding:11px}
@@ -179,59 +195,82 @@
   /* ---------- letter page ---------- */
   main{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:36px 18px 70px;display:none}
   main.show{display:block}
-  .reveal{opacity:0;transform:translateY(30px) scale(.97)}
-  main.show .reveal{animation:pop .7s cubic-bezier(.3,1.4,.5,1) forwards}
+  .reveal{opacity:0;transform:translateY(34px) scale(.97)}
+  .reveal.in{animation:pop .8s cubic-bezier(.3,1.3,.5,1) forwards}
   @keyframes pop{to{opacity:1;transform:none}}
 
   .header{text-align:center;margin-bottom:22px}
   .kingdom{font-family:"Moul",serif;font-size:15px;color:var(--navy);line-height:2.2}
-  .divider{font-size:14px;color:var(--orange);letter-spacing:6px;margin:4px 0 12px}
+  .divider{display:flex;align-items:center;justify-content:center;gap:10px;color:#E0A526;margin:6px 0 12px}
+  .divider::before,.divider::after{content:"";width:56px;height:1.5px;background:linear-gradient(90deg,transparent,#E9B949)}
+  .divider::after{transform:scaleX(-1)}
+  .divider svg{width:16px;height:16px}
   .org{font-size:14px;color:#7a6660}
 
-  .card{background:rgba(255,255,255,.88);backdrop-filter:blur(6px);border-radius:24px;padding:24px 22px;margin-bottom:22px;
-    box-shadow:0 10px 30px rgba(247,148,29,.12);border:2px solid #fff}
-  .title-card{text-align:center;background:linear-gradient(135deg,#FFF1DE,#FFE1EA)}
-  .badge{display:inline-block;background:var(--yellow);color:var(--navy);font-weight:700;font-size:13px;padding:2px 14px;border-radius:999px;margin-bottom:8px}
-  h1{font-size:clamp(19px,5vw,24px);font-weight:900;color:#d9711a;line-height:1.8}
-  .bear{font-size:44px;display:inline-block;animation:wave 2s ease-in-out infinite;transform-origin:70% 80%}
-  @keyframes wave{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+  .card{position:relative;background:rgba(255,255,255,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:24px;
+    padding:24px 22px;margin-bottom:22px;border:1px solid rgba(240,196,90,.45);
+    box-shadow:0 12px 34px rgba(214,160,40,.14),inset 0 1px 0 #fff}
+  .title-card{text-align:center;background:linear-gradient(160deg,rgba(255,250,235,.95),rgba(255,240,244,.9));overflow:hidden}
+  .title-card::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.35) 45%,transparent 55%);background-size:250% 100%;animation:sheen 5s ease-in-out infinite}
+  @keyframes sheen{0%{background-position:150% 0}50%,100%{background-position:-60% 0}}
+  .badge{display:inline-block;background:linear-gradient(90deg,#FFE08A,#F9C021);color:#5b3d00;font-weight:700;font-size:13px;padding:2px 16px;border-radius:999px;margin:10px 0 6px}
+  h1{font-size:clamp(19px,5vw,24px);font-weight:900;line-height:1.8;
+    background:linear-gradient(90deg,#B8730A,#F7941D,#C98A10);-webkit-background-clip:text;background-clip:text;color:transparent}
 
   .meta p{font-size:15px}
-  .meta b{color:var(--orange)}
+  .meta b{color:#C9771A}
   .intro-text{margin-top:10px;font-size:15px}
 
-  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .info{border-radius:18px;padding:14px 14px;transition:transform .25s}
-  .info:hover{transform:translateY(-4px) rotate(-1deg)}
-  .info .ic{font-size:26px;display:block;line-height:1.3}
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+  .info{border-radius:20px;padding:14px;background:rgba(255,255,255,.78);border:1px solid rgba(240,196,90,.35);
+    box-shadow:0 8px 22px rgba(214,160,40,.1);transition:transform .3s cubic-bezier(.3,1.4,.5,1)}
+  .info:hover,.info:active{transform:translateY(-4px)}
+  .info .ic{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;margin-bottom:6px}
+  .info .ic svg{width:22px;height:22px}
   .info small{display:block;font-size:12.5px;opacity:.75}
   .info strong{font-size:15px}
   .info.wide{grid-column:1/-1}
-  .c1{background:var(--peach)} .c2{background:var(--pink)} .c3{background:var(--mint)} .c4{background:var(--sky)} .c5{background:#FFF3C4}
+  .c1 .ic{background:#FFE9D2;color:#D9711A} .c2 .ic{background:#FFE0E8;color:#D6476F} .c3 .ic{background:#DDF4EA;color:#2F9E6C}
+  .c4 .ic{background:#E1EDFF;color:#3B74C9} .c5 .ic{background:#FFF1C4;color:#B7861A}
 
-  h2{font-size:17px;font-weight:900;margin-bottom:10px;display:flex;align-items:center;gap:8px;color:var(--navy)}
+  h2{font-size:17px;font-weight:900;margin-bottom:12px;display:flex;align-items:center;gap:10px;color:var(--navy)}
+  .chip{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;color:#B7791F;
+    background:linear-gradient(135deg,#FFF6D6,#FFE08A);box-shadow:0 3px 8px rgba(214,160,40,.25)}
+  .chip svg{width:19px;height:19px}
   .agenda{list-style:none;counter-reset:a}
-  .agenda li{counter-increment:a;position:relative;padding:10px 12px 10px 52px;background:#FFF8EF;border-radius:16px;margin-bottom:10px;font-size:15px}
+  .agenda li{counter-increment:a;position:relative;padding:10px 12px 10px 52px;background:#FFFBF0;border-radius:16px;margin-bottom:10px;font-size:15px;
+    border:1px solid rgba(240,196,90,.25)}
   .agenda li::before{content:counter(a);position:absolute;left:12px;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;
-    background:var(--orange);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px}
+    background:linear-gradient(135deg,#FFD45E,#F7941D);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px;
+    box-shadow:0 3px 8px rgba(247,148,29,.35)}
   .notes{list-style:none}
-  .notes li{padding:6px 0 6px 34px;position:relative;font-size:15px}
-  .notes li span{position:absolute;left:0;top:5px;font-size:19px}
+  .notes li{padding:6px 0 6px 36px;position:relative;font-size:15px}
+  .notes li > svg{position:absolute;left:4px;top:11px;width:21px;height:21px;color:#D99A1E}
 
   .count{display:flex;justify-content:center;gap:10px;margin-top:6px}
-  .count div{background:#fff;border-radius:16px;min-width:64px;padding:8px 6px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.06)}
-  .count b{display:block;font-size:24px;color:var(--orange);line-height:1.4}
+  .count div{background:#FFFBF0;border:1px solid rgba(240,196,90,.45);border-radius:16px;min-width:64px;padding:8px 6px;text-align:center;
+    box-shadow:0 6px 14px rgba(214,160,40,.12)}
+  .count b{display:block;font-size:24px;line-height:1.4;color:#D98A12}
+  .count b.tick{animation:tick .35s ease-out}
+  @keyframes tick{0%{transform:translateY(-6px);opacity:.3}100%{transform:none;opacity:1}}
   .count small{font-size:12px}
   .countdown-card{text-align:center}
 
-  .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}
-  .btn{font-family:inherit;font-weight:700;font-size:14.5px;border:none;border-radius:999px;padding:10px 20px;cursor:pointer;text-decoration:none;
-    transition:transform .2s, box-shadow .2s}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+  .btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:inherit;font-weight:700;
+    font-size:14.5px;border:none;border-radius:999px;padding:10px 20px;cursor:pointer;text-decoration:none;transition:transform .2s, box-shadow .2s}
   .btn:active{transform:scale(.94)}
-  .btn.primary{background:var(--orange);color:#fff;box-shadow:0 6px 16px rgba(247,148,29,.35)}
-  .btn.soft{background:#fff;color:var(--orange);box-shadow:0 6px 16px rgba(0,0,0,.07)}
+  .btn.primary{background:linear-gradient(135deg,#FFC94D,#F7941D);color:#fff;box-shadow:0 6px 16px rgba(247,148,29,.35)}
+  .btn.primary::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;transform:skewX(-20deg);
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);animation:btnShine 4s ease-in-out infinite}
+  @keyframes btnShine{0%{left:-60%}35%,100%{left:130%}}
+  .btn.soft{background:#fff;color:#C9771A;border:1px solid rgba(240,196,90,.5);box-shadow:0 6px 16px rgba(214,160,40,.12)}
 
   .closing{text-align:center;font-size:15px}
+  .thanks{display:inline-flex;align-items:center;gap:8px;font-weight:900;color:#D9711A;font-size:18px;margin-top:6px}
+  .thanks svg{color:#e85d82;fill:#ff8fab;animation:beat 1.4s ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}45%{transform:scale(1.15)}}
   .sign{margin-top:12px;text-align:right;font-size:14px;color:#7a6660}
   footer{text-align:center;font-size:12.5px;color:#9a8580;margin-top:18px}
   footer .foot-org{font-weight:700;color:#7a6660;font-size:13.5px}
@@ -244,31 +283,36 @@
   .rsvp-card{text-align:center}
   .rsvp-card h2{justify-content:center}
   .rsvp-btns{display:grid;gap:10px}
-  .rsvp-btn{font-family:inherit;font-weight:700;font-size:16px;border:2px solid transparent;border-radius:20px;padding:14px 12px;cursor:pointer;
-    transition:transform .2s, box-shadow .2s, background .2s;color:var(--navy)}
+  .rsvp-btn{display:flex;align-items:center;justify-content:center;gap:10px;font-family:inherit;font-weight:700;font-size:16px;
+    border:2px solid transparent;border-radius:20px;padding:14px 12px;cursor:pointer;transition:transform .2s, box-shadow .2s, background .2s;color:var(--navy)}
+  .rsvp-btn svg{width:22px;height:22px}
   .rsvp-btn:active{transform:scale(.96)}
-  .rsvp-btn.yes{background:var(--mint)}
-  .rsvp-btn.no{background:var(--pink)}
-  .rsvp-btn.on{border-color:#e85d82;box-shadow:0 6px 16px rgba(232,93,130,.2)}
+  .rsvp-btn.yes{background:#DDF4EA} .rsvp-btn.yes svg{color:#2F9E6C}
+  .rsvp-btn.no{background:#FFE0E8} .rsvp-btn.no svg{color:#D6476F}
+  .rsvp-btn.on{border-color:#F9C021;box-shadow:0 6px 16px rgba(214,160,40,.25)}
   .rsvp-btn:disabled{opacity:.6;cursor:default}
   .reason{text-align:left;margin-top:12px}
   .reason[hidden],.rsvp-done[hidden],.rsvp-form[hidden],.rsvp-err[hidden]{display:none}
-  .reason textarea{width:100%;font-family:inherit;font-size:15px;line-height:1.7;padding:10px 14px;border-radius:16px;border:2px solid var(--pink);
-    background:var(--cream);color:var(--ink);resize:vertical;outline:none;margin-top:4px}
-  .reason textarea:focus{border-color:#e85d82}
+  .reason textarea{width:100%;font-family:inherit;font-size:15px;line-height:1.7;padding:10px 14px;border-radius:16px;border:2px solid #FFE0E8;
+    background:#FFFBF0;color:var(--ink);resize:vertical;outline:none}
+  .reason textarea:focus{border-color:#F9C021}
   .reason-foot{display:flex;justify-content:flex-end;margin-top:10px}
   .btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+  .btn:disabled::after{display:none}
   .rsvp-err{color:#d6336c;font-size:13.5px;margin-top:8px}
-  .hug{font-size:64px;line-height:1.3;display:inline-block}
-  .rsvp-done.play .hug{animation:hug 1.2s cubic-bezier(.3,1.4,.5,1)}
+  .rsvp-done.play .crest{animation:hug 1.2s cubic-bezier(.3,1.4,.5,1)}
   @keyframes hug{0%{transform:scale(.3) rotate(-20deg)}40%{transform:scale(1.25) rotate(8deg)}60%{transform:scale(.95) rotate(-4deg)}100%{transform:none}}
-  .rsvp-msg{font-weight:700;font-size:16px;color:#d9711a}
-  .rsvp-answer{background:var(--cream);border-radius:16px;padding:8px 14px;margin:10px 0 12px;font-size:14.5px}
-  .heart{position:fixed;z-index:15;pointer-events:none;font-size:22px}
+  .rsvp-msg{font-weight:700;font-size:16px;color:#C9771A;margin-top:6px}
+  .rsvp-answer{display:inline-flex;align-items:center;gap:8px;background:#FFFBF0;border:1px solid rgba(240,196,90,.4);border-radius:16px;
+    padding:8px 16px;margin:10px 0 14px;font-size:14.5px}
+  .rsvp-answer .yes{color:#2F9E6C} .rsvp-answer .no{color:#D6476F}
+  .particle{position:fixed;z-index:15;pointer-events:none;width:20px;height:20px}
 
   /* music on/off */
-  .music-btn{position:fixed;right:14px;bottom:14px;z-index:12;width:46px;height:46px;border-radius:50%;border:2px solid #fff;
-    background:rgba(255,255,255,.92);box-shadow:0 6px 16px rgba(247,148,29,.25);font-size:20px;cursor:pointer;transition:transform .2s}
+  .music-btn{position:fixed;right:14px;bottom:14px;z-index:12;width:46px;height:46px;border-radius:50%;border:1px solid rgba(240,196,90,.6);
+    background:rgba(255,255,255,.92);box-shadow:0 6px 16px rgba(214,160,40,.3);color:#C9771A;cursor:pointer;transition:transform .2s;
+    display:grid;place-items:center}
+  .music-btn svg{width:22px;height:22px}
   .music-btn:active{transform:scale(.9)}
   .music-btn[hidden]{display:none}
 
@@ -276,14 +320,16 @@
   .pop-bg{position:fixed;inset:0;z-index:20;background:rgba(51,51,51,.35);display:flex;align-items:center;justify-content:center;padding:18px}
   .pop-bg[hidden]{display:none}
   .pop{position:relative;background:#fff;border-radius:24px;padding:22px 20px 18px;width:min(340px,100%);text-align:center;
-    box-shadow:0 20px 50px rgba(0,0,0,.18);animation:pop .4s cubic-bezier(.3,1.4,.5,1)}
-  .pop h3{font-size:16px;color:var(--navy);margin-bottom:12px}
-  .pop-ic{font-size:36px;line-height:1.3}
-  .pop-x{position:absolute;top:10px;right:12px;border:none;background:none;font-size:18px;color:#9a8580;cursor:pointer}
-  .cal-opt{display:flex;align-items:center;gap:10px;padding:11px 16px;margin-top:8px;border-radius:16px;background:var(--cream);
-    color:var(--navy);font-weight:700;font-size:14.5px;text-decoration:none;transition:transform .2s}
+    border:1px solid rgba(240,196,90,.45);box-shadow:0 20px 50px rgba(0,0,0,.18);animation:pop .4s cubic-bezier(.3,1.4,.5,1)}
+  .pop h3{font-size:16px;color:var(--navy);margin:8px 0 12px}
+  .pop .chip{width:48px;height:48px;margin:0 auto}
+  .pop .chip svg{width:26px;height:26px}
+  .pop-x{position:absolute;top:10px;right:12px;border:none;background:none;color:#9a8580;cursor:pointer;padding:4px;display:grid}
+  .pop-x svg{width:20px;height:20px}
+  .cal-opt{display:flex;align-items:center;gap:12px;padding:11px 16px;margin-top:8px;border-radius:16px;background:#FFFBF0;
+    border:1px solid rgba(240,196,90,.3);color:var(--navy);font-weight:700;font-size:14.5px;text-decoration:none;transition:transform .2s}
   .cal-opt:active{transform:scale(.97)}
-  .cal-opt span{font-size:20px}
+  .cal-opt svg{width:22px;height:22px;color:#D99A1E}
   .cal-opt[hidden]{display:none}
   .tg-hint{background:#FFF3C4;border-radius:14px;padding:8px 12px;font-size:13.5px;margin-bottom:6px}
 
@@ -299,30 +345,82 @@
 </head>
 <body>
 
+<!-- icons, drawn once and reused with <use> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="feather" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#FFF1CC"/></linearGradient>
+  </defs>
+  <symbol id="wing" viewBox="0 0 120 100">
+    <path d="M118 48 C96 14 56 2 6 8 C18 15 20 19 12 25 C28 29 28 34 18 41 C34 44 34 50 26 57 C42 58 44 64 38 72 C52 72 58 76 56 84 C80 80 100 70 118 62 Z"
+      fill="url(#feather)" stroke="#E8B84A" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M112 50 C90 30 60 22 24 22 M110 56 C88 44 62 40 30 40 M108 60 C88 56 66 56 42 58" fill="none" stroke="#EFC970" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="dove" viewBox="0 0 24 24">
+    <path d="M2.5 13c2.8.3 5.2-.6 7.2-2.5l3.6-3.5c1.4-1.3 3.4-1.4 4.9-.3l1.2.9 2.1.3-1.8 1.1c.1 4.6-3.4 8.4-8.2 8.4H9.6l-3.3 2.4.9-3.1C4.8 16 3.1 14.8 2.5 13z" fill="#fff"/>
+    <path d="M8.6 11.2C7.8 7.8 9 4.8 11.8 2.8c1 2.7.6 5.4-1.1 7.5" fill="#fff" stroke="#F3C64E" stroke-width=".8" stroke-linejoin="round"/>
+    <circle cx="17.4" cy="8.4" r=".8" fill="#B7791F"/>
+  </symbol>
+  <symbol id="feather-fill" viewBox="0 0 24 24">
+    <path d="M12 1.5c4.2 3.2 5.6 8.3 3.9 13.1-.6 1.6-1.4 2.9-2.3 3.9l-.3-1.7-.8 1.9c-.2.2-.3.3-.5.4-1.2-1-2.6-2.6-3.6-5.2-.4-1-.6-2-.7-3l1.6.9-1.7-2.6C8 6 9.6 3.3 12 1.5z" fill="url(#feather)" stroke="#E8B84A" stroke-width=".9" stroke-linejoin="round"/>
+    <path d="M12 4v18.5" fill="none" stroke="#D9A53A" stroke-width="1" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z" fill="currentColor"/></symbol>
+  <symbol id="heart-fill" viewBox="0 0 24 24"><path d="M12 20.5s-7.8-4.8-9.5-9.6C1.3 7.4 3.5 4.5 6.7 4.5c2.1 0 3.7 1.1 5.3 3.1 1.6-2 3.2-3.1 5.3-3.1 3.2 0 5.4 2.9 4.2 6.4-1.7 4.8-9.5 9.6-9.5 9.6z" fill="currentColor"/></symbol>
+
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-cal-plus" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M12 13v5M9.5 15.5h5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3.3 2.7 8.7 2.7 12 0v-5M22 9v6"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4V2.8h6V4M9 10h6M9 14h6M9 18h3"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11 3l1.6 4.9L17.5 9.5l-4.9 1.6L11 16l-1.6-4.9L4.5 9.5l4.9-1.6zM18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></symbol>
+  <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6.5 3h11M6.5 21h11M7.5 3v2.5c0 3 4.5 4 4.5 6.5s-4.5 3.5-4.5 6.5V21M16.5 3v2.5c0 3-4.5 4-4.5 6.5s4.5 3.5 4.5 6.5V21"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 3.9 1.4 4.5 4"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.5L3.5 21l1.4-4.6A8.5 8.5 0 1 1 21 12z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 3v18M12.5 8h3M12.5 12h3"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></symbol>
+  <symbol id="i-sorry" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 15.5c1.8-1.6 5.2-1.6 7 0M9 9.5h.01M15 9.5h.01"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3L3 10.5l7.2 2.8L13 21z"/><path d="M21 3L10.2 13.3"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20l1.2-4.4L16 4.8a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.4 18.8z"/><path d="M14 7l3 3"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-tap" viewBox="0 0 24 24"><path d="M9 12V5.5a1.5 1.5 0 0 1 3 0V11M12 10V8.5a1.5 1.5 0 0 1 3 0V11M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.9-2.6L4 15a1.6 1.6 0 0 1 2.6-1.8L9 15.5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9.2-9.3C1.6 7.3 3.7 4.5 6.8 4.5c2 0 3.6 1.1 5.2 3 1.6-1.9 3.2-3 5.2-3 3.1 0 5.2 2.8 4 6.2C19.5 15.4 12 20 12 20z"/></symbol>
+</svg>
+
+<!-- heavenly sky (shared by both screens) -->
+<div class="sky" aria-hidden="true">
+  <div class="rays"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+</div>
 <div class="float-layer" id="floats"></div>
 
 <!-- envelope screen -->
 <section class="intro" id="intro">
-  <div class="sky" aria-hidden="true">
-    <div class="rays"></div>
-    <div class="beam"></div>
-    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
-  </div>
+  <div class="beam" aria-hidden="true"></div>
 
   <!-- step 1: your name -->
   <form class="who" id="who" hidden novalidate>
     <div class="who-card">
-      <span class="who-bear">🐻</span>
+      <div class="crest" aria-hidden="true">
+        <svg class="cw l" viewBox="0 0 120 100"><use href="#wing"/></svg>
+        <span class="crest-seal"><svg viewBox="0 0 24 24"><use href="#dove"/></svg></span>
+        <svg class="cw r" viewBox="0 0 120 100"><use href="#wing"/></svg>
+      </div>
       <h2 class="who-title">សូមបញ្ចូលឈ្មោះរបស់អ្នក</h2>
       <input class="who-name" id="whoName" maxlength="60" placeholder="ឧ. ទុន សុភ័ក្ខ" autocomplete="name" aria-label="ឈ្មោះ">
-      <button class="btn primary who-go">ទទួលសំបុត្រ 💌</button>
+      <button class="btn primary who-go"><svg class="i"><use href="#i-mail"/></svg>ទទួលសំបុត្រ</button>
       <p class="who-note">ឈ្មោះប្រើសម្រាប់កត់ត្រាការចូលរួមប៉ុណ្ណោះ</p>
     </div>
   </form>
 
   <!-- step 2: the envelope -->
   <div class="env-step" id="envStep" hidden>
-    <p class="hello">✨ ទេវតាបានផ្ញើសំបុត្រមកអ្នក ✨</p>
     <div class="env-wrap" id="envWrap">
       <div class="aura"></div>
       <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="ចុចដើម្បីបើកសំបុត្រ">
@@ -330,7 +428,7 @@
         <div class="wing right"><svg viewBox="0 0 120 100"><use href="#wing"/></svg></div>
         <div class="halo"></div>
         <div class="env-back"></div>
-        <div class="env-letter"><div><small>លិខិតអញ្ជើញ</small>ប្រជុំខែធ្នូ ✨</div></div>
+        <div class="env-letter"><div><small>លិខិតអញ្ជើញ</small>ប្រជុំខែធ្នូ</div></div>
         <div class="env-front"></div>
         <div class="env-to">ជូន៖ <span id="envTo"></span></div>
         <div class="env-flap">
@@ -339,117 +437,114 @@
             <path d="M0 0 H300 L150 124 Z" fill="url(#gold)"/>
           </svg>
         </div>
-        <div class="seal" id="seal">🕊️</div>
+        <div class="seal" id="seal"><svg viewBox="0 0 24 24"><use href="#dove"/></svg></div>
         <div class="env-shine"></div>
       </div>
     </div>
-    <!-- one angel wing, drawn once and reused -->
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-      <defs>
-        <linearGradient id="feather" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#FFF1CC"/></linearGradient>
-        <g id="wing">
-          <path d="M118 48 C96 14 56 2 6 8 C18 15 20 19 12 25 C28 29 28 34 18 41 C34 44 34 50 26 57 C42 58 44 64 38 72 C52 72 58 76 56 84 C80 80 100 70 118 62 Z"
-            fill="url(#feather)" stroke="#E8B84A" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M112 50 C90 30 60 22 24 22 M110 56 C88 44 62 40 30 40 M108 60 C88 56 66 56 42 58" fill="none" stroke="#EFC970" stroke-width="1.6" stroke-linecap="round"/>
-        </g>
-      </defs>
-    </svg>
-    <button class="tap" id="tapBtn">👆 ចុចដើម្បីបើក</button>
+    <button class="tap" id="tapBtn"><svg class="i"><use href="#i-tap"/></svg>ចុចដើម្បីបើក</button>
     <button class="not-me" id="notMe"></button>
   </div>
 </section>
 
 <!-- letter -->
 <main id="letter">
-  <div class="header reveal" style="animation-delay:.05s">
+  <div class="header reveal">
     <div class="kingdom">ព្រះរាជាណាចក្រកម្ពុជា<br>ជាតិ សាសនា ព្រះមហាក្សត្រ</div>
-    <div class="divider">❀ ✿ ❀</div>
+    <div class="divider"><svg viewBox="0 0 24 24"><use href="#spark"/></svg></div>
     <div class="org">អង្គការ សម្រេចសុបិនកុមារកម្ពុជា<br>ក្រុមនិស្សិតអាហារូបករណ៍ សាកលវិទ្យាល័យភូមិន្ទភ្នំពេញ</div>
   </div>
 
-  <div class="card title-card reveal" style="animation-delay:.2s">
-    <span class="bear">🐻</span><br>
+  <div class="card title-card reveal">
+    <div class="crest" aria-hidden="true">
+      <svg class="cw l" viewBox="0 0 120 100"><use href="#wing"/></svg>
+      <span class="crest-seal"><svg viewBox="0 0 24 24"><use href="#dove"/></svg></span>
+      <svg class="cw r" viewBox="0 0 120 100"><use href="#wing"/></svg>
+    </div><br>
     <span class="badge">លិខិតជូនដំណឹង</span>
     <h1>ការប្រជុំប្រចាំខែធ្នូ ឆ្នាំ២០២៦</h1>
   </div>
 
-  <div class="card meta reveal" style="animation-delay:.35s">
+  <div class="card meta reveal">
     <p><b>សូមគោរពជូន៖</b> និស្សិតអាហារូបករណ៍ CDCO ទាំងអស់នៅ RUPP (ឆ្នាំទី១ ដល់ឆ្នាំទី៤)</p>
     <p><b>កម្មវត្ថុ៖</b> ការអញ្ជើញចូលរួមប្រជុំប្រចាំខែធ្នូ ឆ្នាំ២០២៦</p>
     <p class="intro-text">តបតាមកម្មវត្ថុខាងលើ ក្រុមតំណាងនិស្សិតអាហារូបករណ៍ RUPP សូមជូនដំណឹងដល់ប្អូនៗ និងបងៗនិស្សិតទាំងអស់ ឱ្យបានជ្រាបថា នឹងមានការប្រជុំប្រចាំខែធ្នូ ឆ្នាំ២០២៦ ដែលនឹងប្រព្រឹត្តទៅដូចខាងក្រោម៖</p>
   </div>
 
-  <div class="info-grid reveal" style="animation-delay:.5s;margin-bottom:18px">
-    <div class="info c1"><span class="ic">📅</span><small>កាលបរិច្ឆេទ</small><strong>ថ្ងៃអាទិត្យ ទី៦ ខែធ្នូ ឆ្នាំ២០២៦</strong></div>
-    <div class="info c2"><span class="ic">⏰</span><small>ម៉ោង</small><strong>ម៉ោង ៨:០០ ដល់ ១១:០០ ព្រឹក</strong></div>
-    <div class="info c3"><span class="ic">📍</span><small>ទីកន្លែង</small><strong>RUPP</strong></div>
-    <div class="info c4"><span class="ic">🎓</span><small>អ្នកចូលរួម</small><strong>និស្សិតអាហារូបករណ៍ CDCO នៅ RUPP ឆ្នាំទី១–៤</strong></div>
-    <div class="info c5 wide"><span class="ic">🎤</span><small>អ្នកសម្របសម្រួល</small><strong>ទុន សុភ័ក្ខ និង ម៉ុន វណ្ណសាន្ត</strong></div>
+  <div class="info-grid reveal">
+    <div class="info c1"><span class="ic"><svg class="i"><use href="#i-calendar"/></svg></span><small>កាលបរិច្ឆេទ</small><strong>ថ្ងៃអាទិត្យ ទី៦ ខែធ្នូ ឆ្នាំ២០២៦</strong></div>
+    <div class="info c2"><span class="ic"><svg class="i"><use href="#i-clock"/></svg></span><small>ម៉ោង</small><strong>ម៉ោង ៨:០០ ដល់ ១១:០០ ព្រឹក</strong></div>
+    <div class="info c3"><span class="ic"><svg class="i"><use href="#i-pin"/></svg></span><small>ទីកន្លែង</small><strong>RUPP</strong></div>
+    <div class="info c4"><span class="ic"><svg class="i"><use href="#i-cap"/></svg></span><small>អ្នកចូលរួម</small><strong>និស្សិតអាហារូបករណ៍ CDCO នៅ RUPP ឆ្នាំទី១–៤</strong></div>
+    <div class="info c5 wide"><span class="ic"><svg class="i"><use href="#i-mic"/></svg></span><small>អ្នកសម្របសម្រួល</small><strong>ទុន សុភ័ក្ខ និង ម៉ុន វណ្ណសាន្ត</strong></div>
   </div>
 
-  <div class="card reveal" style="animation-delay:.65s">
-    <h2>📝 របៀបវារៈនៃការប្រជុំ</h2>
+  <div class="card reveal">
+    <h2><span class="chip"><svg class="i"><use href="#i-list"/></svg></span>របៀបវារៈនៃការប្រជុំ</h2>
     <ol class="agenda">
       <li>និយាយអំពីសមិទ្ធផល បញ្ហាប្រឈម/ដំណោះស្រាយ សំណូមពរ និងផែនការខែបន្ទាប់</li>
       <li>ការជ្រើសរើសអនុប្រធានថ្មី</li>
     </ol>
   </div>
 
-  <div class="card rsvp-card reveal" id="rsvp" style="animation-delay:.72s">
-    <h2>💌 តើអ្នកនឹងចូលរួមទេ?</h2>
+  <div class="card rsvp-card reveal" id="rsvp">
+    <h2><span class="chip"><svg class="i"><use href="#i-mail"/></svg></span>តើអ្នកនឹងចូលរួមទេ?</h2>
     <div class="rsvp-form" id="rsvpForm">
       <div class="rsvp-btns">
-        <button class="rsvp-btn yes" data-status="yes">✅ ខ្ញុំនឹងចូលរួម</button>
-        <button class="rsvp-btn no" data-status="no">🙏 ខ្ញុំមិនអាចចូលរួមបាន</button>
+        <button class="rsvp-btn yes" data-status="yes"><svg class="i"><use href="#i-check"/></svg>ខ្ញុំនឹងចូលរួម</button>
+        <button class="rsvp-btn no" data-status="no"><svg class="i"><use href="#i-sorry"/></svg>ខ្ញុំមិនអាចចូលរួមបាន</button>
       </div>
       <div class="reason" id="reasonBox" hidden>
         <textarea id="reason" maxlength="300" rows="3" placeholder="មូលហេតុ" aria-label="មូលហេតុ"></textarea>
         <div class="reason-foot">
-          <button class="btn primary" id="reasonSend" disabled>ផ្ញើ 💌</button>
+          <button class="btn primary" id="reasonSend" disabled><svg class="i"><use href="#i-send"/></svg>ផ្ញើ</button>
         </div>
       </div>
       <p class="rsvp-err" id="rsvpErr" role="alert" hidden></p>
     </div>
     <div class="rsvp-done" id="rsvpDone" hidden>
-      <span class="hug" id="hug">🤗</span>
+      <div class="crest" id="hug" aria-hidden="true">
+        <svg class="cw l" viewBox="0 0 120 100"><use href="#wing"/></svg>
+        <span class="crest-seal"><svg viewBox="0 0 24 24"><use href="#heart-fill"/></svg></span>
+        <svg class="cw r" viewBox="0 0 120 100"><use href="#wing"/></svg>
+      </div>
       <p class="rsvp-msg" id="rsvpMsg"></p>
-      <p class="rsvp-answer" id="rsvpAnswer"></p>
-      <button class="btn soft" id="rsvpChange">✏️ ប្ដូរ</button>
+      <p class="rsvp-answer" id="rsvpAnswer"></p><br>
+      <button class="btn soft" id="rsvpChange"><svg class="i"><use href="#i-pencil"/></svg>ប្ដូរ</button>
     </div>
   </div>
 
-  <div class="card reveal" style="animation-delay:.8s">
-    <h2>🌷 សេចក្តីណែនាំសម្រាប់អ្នកចូលរួម</h2>
+  <div class="card reveal">
+    <h2><span class="chip"><svg class="i"><use href="#i-sparkles"/></svg></span>សេចក្តីណែនាំសម្រាប់អ្នកចូលរួម</h2>
     <ul class="notes">
-      <li><span>🕗</span>សូមមកដល់មុនម៉ោងចាប់ផ្តើមប្រហែល ១០ នាទី</li>
-      <li><span>🤝</span>ការចូលរួមគឺជាកាតព្វកិច្ច លើកលែងតែមានមូលហេតុចាំបាច់ដែលបានជូនដំណឹងជាមុន</li>
-      <li><span>💬</span>បើមិនអាចចូលរួមបាន សូមសុំច្បាប់នៅក្នុងក្រុម Telegram ជាមុន</li>
-      <li><span>📒</span>សូមយកសៀវភៅកត់ត្រា ប៊ិច និងសម្ភារៈចាំបាច់មកជាមួយ</li>
+      <li><svg class="i"><use href="#i-clock"/></svg>សូមមកដល់មុនម៉ោងចាប់ផ្តើមប្រហែល ១០ នាទី</li>
+      <li><svg class="i"><use href="#i-users"/></svg>ការចូលរួមគឺជាកាតព្វកិច្ច លើកលែងតែមានមូលហេតុចាំបាច់ដែលបានជូនដំណឹងជាមុន</li>
+      <li><svg class="i"><use href="#i-chat"/></svg>បើមិនអាចចូលរួមបាន សូមសុំច្បាប់នៅក្នុងក្រុម Telegram ជាមុន</li>
+      <li><svg class="i"><use href="#i-book"/></svg>សូមយកសៀវភៅកត់ត្រា ប៊ិច និងសម្ភារៈចាំបាច់មកជាមួយ</li>
     </ul>
   </div>
 
-  <div class="card countdown-card reveal" style="animation-delay:.95s">
-    <h2 style="justify-content:center">⏳ នៅសល់ពេលប៉ុន្មានទៀត?</h2>
+  <div class="card countdown-card reveal">
+    <h2 style="justify-content:center"><span class="chip"><svg class="i"><use href="#i-hourglass"/></svg></span>នៅសល់ពេលប៉ុន្មានទៀត?</h2>
     <div class="count" id="count">
       <div><b id="d">0</b><small>ថ្ងៃ</small></div>
       <div><b id="h">0</b><small>ម៉ោង</small></div>
       <div><b id="m">0</b><small>នាទី</small></div>
       <div><b id="s">0</b><small>វិនាទី</small></div>
     </div>
-    <p id="countMsg" style="display:none;font-weight:700;color:var(--orange)">ការប្រជុំបានចាប់ផ្តើមហើយ! 🎉</p>
+    <p id="countMsg" style="display:none;font-weight:700;color:var(--orange)">ការប្រជុំបានចាប់ផ្តើមហើយ!</p>
     <div class="btns">
-      <button class="btn primary" id="calBtn">📆 ដាក់ក្នុងប្រតិទិន</button>
-      <button class="btn soft" id="shareBtn">🔗 ចែករំលែក</button>
+      <button class="btn primary" id="calBtn"><svg class="i"><use href="#i-cal-plus"/></svg>ដាក់ក្នុងប្រតិទិន</button>
+      <button class="btn soft" id="shareBtn"><svg class="i"><use href="#i-share"/></svg>ចែករំលែក</button>
     </div>
   </div>
 
-  <div class="card closing reveal" style="animation-delay:1.1s">
+  <div class="card closing reveal">
     <p>សេចក្តីដូចបានជូនដំណឹងខាងលើ សូមប្អូនៗ និងបងៗទាំងអស់មេត្តាចូលរួមឱ្យបានពេញលេញ និងទាន់ពេលវេលា។</p>
-    <p style="font-weight:900;color:var(--orange);font-size:18px;margin-top:6px">សូមអរគុណ! 🧡</p>
+    <p class="thanks">សូមអរគុណ! <svg class="i"><use href="#i-heart"/></svg></p>
     <p class="sign">ភ្នំពេញ ថ្ងៃទី៣០ ខែវិច្ឆិកា ឆ្នាំ២០២៦</p>
   </div>
 
-  <footer class="reveal" style="animation-delay:1.2s">
+  <footer class="reveal">
     <p class="foot-org">Child's Dream Cambodia · RUPP Scholar Team</p>
     <p>មានសំណួរ? ទាក់ទង <a href="https://t.me/TunSopheak" target="_blank" rel="noopener"><svg class="tg-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#29A9EB"/><path d="M5.5 11.8l11-4.3c.5-.2 1 .1.8.9l-1.9 8.8c-.1.6-.5.8-1 .5l-2.8-2.1-1.4 1.3c-.2.2-.3.3-.6.3l.2-2.9 5.3-4.8c.2-.2 0-.3-.3-.1l-6.6 4.1-2.8-.9c-.6-.2-.6-.6.1-.8z" fill="#fff"/></svg>ទុន សុភ័ក្ខ</a></p>
   </footer>
@@ -458,13 +553,13 @@
 <!-- calendar choices (desktop and Telegram) -->
 <div class="pop-bg" id="calPop" hidden>
   <div class="pop" role="dialog" aria-modal="true" aria-labelledby="calTitle">
-    <button class="pop-x" id="calClose" aria-label="បិទ">✕</button>
-    <div class="pop-ic">📆</div>
+    <button class="pop-x" id="calClose" aria-label="បិទ"><svg class="i"><use href="#i-x"/></svg></button>
+    <div class="chip"><svg class="i"><use href="#i-cal-plus"/></svg></div>
     <h3 id="calTitle">ដាក់ក្នុងប្រតិទិនមួយណា?</h3>
     <p class="tg-hint" id="tgHint" hidden>សូមចុច ⋮ › Open in browser</p>
-    <a class="cal-opt" id="calGoogle" target="_blank" rel="noopener"><span>🗓️</span>Google Calendar</a>
-    <a class="cal-opt" id="calOutlook" target="_blank" rel="noopener"><span>📧</span>Outlook</a>
-    <a class="cal-opt" id="calApple" href="/meeting.ics"><span>🍎</span>Apple / ផ្សេងៗ</a>
+    <a class="cal-opt" id="calGoogle" target="_blank" rel="noopener"><svg class="i"><use href="#i-calendar"/></svg>Google Calendar</a>
+    <a class="cal-opt" id="calOutlook" target="_blank" rel="noopener"><svg class="i"><use href="#i-mail"/></svg>Outlook</a>
+    <a class="cal-opt" id="calApple" href="/meeting.ics"><svg class="i"><use href="#i-phone"/></svg>Apple / ផ្សេងៗ</a>
   </div>
 </div>
 
@@ -474,18 +569,37 @@
 <script type="module">
   import { MEETING, googleCalendarUrl, outlookUrl } from '/meeting.js';
 
-  // falling snowflakes, hearts and stars
+  // an <svg> showing one icon from the sprite
+  function icon(id, cls = 'i') {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    svg.setAttribute('class', cls);
+    svg.setAttribute('viewBox', '0 0 24 24');
+    use.setAttribute('href', '#' + id);
+    svg.append(use);
+    return svg;
+  }
+
+  // feathers and gold sparkles drifting down
   const floats = document.getElementById('floats');
-  const icons = ['❄','✨','🤍','⭐','❄','🧡'];
-  for (let i = 0; i < 18; i++) {
-    const f = document.createElement('span');
-    f.className = 'flake';
-    f.textContent = icons[i % icons.length];
-    f.style.left = Math.random() * 100 + 'vw';
-    f.style.fontSize = (12 + Math.random() * 14) + 'px';
-    f.style.animationDuration = (9 + Math.random() * 10) + 's';
-    f.style.animationDelay = (-Math.random() * 15) + 's';
-    floats.appendChild(f);
+  for (let i = 0; i < 16; i++) {
+    const feather = i % 3 !== 2;
+    const drop = document.createElement('span');
+    const sway = document.createElement('i');
+    const size = feather ? 16 + Math.random() * 14 : 8 + Math.random() * 8;
+    drop.className = 'drop';
+    drop.style.left = Math.random() * 100 + 'vw';
+    drop.style.width = drop.style.height = size + 'px';
+    drop.style.opacity = feather ? 0.85 : 0.7;
+    drop.style.animationDuration = (12 + Math.random() * 12) + 's';
+    drop.style.animationDelay = (-Math.random() * 24) + 's';
+    sway.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+    sway.style.animationDelay = (-Math.random() * 3) + 's';
+    const svg = icon(feather ? 'feather-fill' : 'spark', '');
+    if (!feather) svg.style.color = ['#F9C021', '#FFD45E', '#FFB3C6'][i % 3];
+    sway.append(svg);
+    drop.append(sway);
+    floats.append(drop);
   }
 
   const khNum = n => String(n).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d]);
@@ -573,7 +687,7 @@
     intro.classList.add('opening'); // light beam from above
     envelope.classList.add('opening');
     chime();
-    hearts(document.getElementById('seal'), ['✨', '⭐', '💛', '✦', '🌟']);
+    hearts(document.getElementById('seal'), [['spark', '#F9C021'], ['spark', '#FFE08A'], ['heart-fill', '#FFB3C6'], ['spark', '#fff']]);
     setTimeout(burst, 900);
     setTimeout(() => {
       envelope.classList.add('zoom');
@@ -582,6 +696,8 @@
     setTimeout(() => {
       intro.classList.add('hide');
       letter.classList.add('show');
+      document.body.classList.add('reading');
+      revealOnScroll();
       window.scrollTo(0, 0);
     }, 2200);
   }
@@ -636,10 +752,10 @@
       document.getElementById('countMsg').style.display = 'block';
       return;
     }
-    document.getElementById('d').textContent = khNum(Math.floor(left / 864e5));
-    document.getElementById('h').textContent = khNum(Math.floor(left / 36e5) % 24);
-    document.getElementById('m').textContent = khNum(Math.floor(left / 6e4) % 60);
-    document.getElementById('s').textContent = khNum(Math.floor(left / 1e3) % 60);
+    setNum('d', Math.floor(left / 864e5));
+    setNum('h', Math.floor(left / 36e5) % 24);
+    setNum('m', Math.floor(left / 6e4) % 60);
+    setNum('s', Math.floor(left / 1e3) % 60);
   }
   tick();
   setInterval(tick, 1000);
@@ -660,7 +776,7 @@
   const isAndroid = /Android/i.test(ua);
   const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const icsUrl = new URL('/meeting.ics', location.href).href;
-  const calSaved = 'បានបើកប្រតិទិន ✨ សូមចុច Save';
+  const calSaved = 'បានបើកប្រតិទិន · សូមចុច Save';
 
   const calPop = document.getElementById('calPop');
   document.getElementById('calGoogle').href = googleCalendarUrl();
@@ -698,10 +814,10 @@
 
   // share link
   document.getElementById('shareBtn').addEventListener('click', async () => {
-    const data = { title: 'ប្រជុំប្រចាំខែធ្នូ ២០២៦', text: 'ប្រជុំ RUPP Scholars ថ្ងៃអាទិត្យ ទី៦ ធ្នូ ម៉ោង ៨–១១ ព្រឹក 💌', url: location.href };
+    const data = { title: 'ប្រជុំប្រចាំខែធ្នូ ២០២៦', text: 'ប្រជុំ RUPP Scholars ថ្ងៃអាទិត្យ ទី៦ ធ្នូ ម៉ោង ៨–១១ ព្រឹក', url: location.href };
     try {
       if (navigator.share) await navigator.share(data);
-      else { await navigator.clipboard.writeText(location.href); alert('បានចម្លងលីងរួចហើយ! ✨'); }
+      else { await navigator.clipboard.writeText(location.href); toast('បានចម្លងលីងរួចហើយ'); }
     } catch (e) {}
   });
 
@@ -733,11 +849,11 @@
     const yes = answer.status === 'yes';
     rsvpForm.hidden = true;
     rsvpDone.hidden = false;
-    document.getElementById('hug').textContent = yes ? '🤗' : '🧸';
-    document.getElementById('rsvpMsg').textContent = `អរគុណ ${myName}! 🧡`;
-    document.getElementById('rsvpAnswer').textContent = yes
-      ? '✅ ខ្ញុំនឹងចូលរួម'
-      : '🙏 ' + answer.reason;
+    document.getElementById('rsvpMsg').textContent = `អរគុណ ${myName}!`;
+    document.getElementById('rsvpAnswer').replaceChildren(
+      icon(yes ? 'i-check' : 'i-sorry', 'i ' + (yes ? 'yes' : 'no')),
+      yes ? 'ខ្ញុំនឹងចូលរួម' : answer.reason
+    );
     if (celebrate) {
       rsvpDone.classList.remove('play');
       void rsvpDone.offsetWidth; // restart the animation
@@ -922,7 +1038,8 @@
 
   function updateMusicBtn() {
     const on = playing && !muted;
-    musicBtn.textContent = on ? '🔊' : '🔇';
+    musicBtn.replaceChildren(icon(on ? 'i-volume' : 'i-mute'));
+    musicBtn.dataset.on = on ? '1' : '0';
     musicBtn.setAttribute('aria-label', on ? 'បិទតន្ត្រី' : 'បើកតន្ត្រី');
   }
 
@@ -949,14 +1066,14 @@
     }
   });
 
-  // little hearts flying out
-  function hearts(from, icons = ['💖', '🧡', '💛', '💗', '✨']) {
+  // little hearts and sparkles flying out: [icon, color] pairs
+  function hearts(from, kinds = [['heart-fill', '#FF8FAB'], ['heart-fill', '#F7941D'], ['spark', '#F9C021'], ['heart-fill', '#FFB3C6']]) {
     if (reducedMotion) return;
     const r = from.getBoundingClientRect();
     for (let i = 0; i < 14; i++) {
-      const h = document.createElement('span');
-      h.className = 'heart';
-      h.textContent = icons[i % icons.length];
+      const [id, color] = kinds[i % kinds.length];
+      const h = icon(id, 'particle');
+      h.style.color = color;
       h.style.left = r.left + r.width / 2 + 'px';
       h.style.top = r.top + r.height / 2 + 'px';
       document.body.appendChild(h);
@@ -967,6 +1084,34 @@
         { transform: `translate(${x}px, ${y}px) scale(1.2)`, opacity: 0 }
       ], { duration: 1200 + Math.random() * 600, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => h.remove();
     }
+  }
+
+  // countdown numbers give a small hop when they change
+  function setNum(id, value) {
+    const el = document.getElementById(id);
+    const text = khNum(value);
+    if (el.textContent === text) return;
+    el.textContent = text;
+    el.classList.remove('tick');
+    void el.offsetWidth;
+    el.classList.add('tick');
+  }
+
+  // cards float in as you scroll to them
+  function revealOnScroll() {
+    const items = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(el => el.classList.add('in'));
+      return;
+    }
+    const watcher = new IntersectionObserver(entries => {
+      entries.filter(e => e.isIntersecting).forEach((e, i) => {
+        e.target.style.animationDelay = i * 0.12 + 's';
+        e.target.classList.add('in');
+        watcher.unobserve(e.target);
+      });
+    }, { threshold: 0.12 });
+    items.forEach(el => watcher.observe(el));
   }
 </script>
 </body>
