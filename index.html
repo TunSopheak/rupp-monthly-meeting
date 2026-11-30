@@ -918,7 +918,7 @@
   const MUTE_KEY = 'rupp:muted';
   const musicBtn = document.getElementById('musicBtn');
   let muted = localStorage.getItem(MUTE_KEY) ? localStorage.getItem(MUTE_KEY) === '1' : reducedMotion;
-  let audioCtx, master, hall, audioEl, tuneTimer, endTimer;
+  let audioCtx, master, hall, choirIn, audioEl, tuneTimer, endTimer;
   let playing = false;
 
   // a short Khmer-style tune written for this page, in the five-note scale (C D E G A).
@@ -952,6 +952,7 @@
       const wet = audioCtx.createGain();
       wet.gain.value = 0.35;
       master.connect(hall).connect(wet).connect(audioCtx.destination);
+      choirIn = vowel(master);
     }
     audioCtx.resume();
     if (MUSIC_FILE) {
@@ -1007,6 +1008,7 @@
       events.push({ at: start + 2, play: t => skor(t, false) });
       events.push({ at: start + 1, play: t => chhing(t, false) });
       events.push({ at: start + 3, play: t => chhing(t, true) });
+      events.push({ at: start, play: t => choir(root, t, 4 * BEAT + 0.9) });
     });
     events.sort((a, b) => a.at - b.at);
     return { events, beats: ROOTS.length * 4 };
@@ -1105,6 +1107,59 @@
     out.connect(hall);
     const t = audioCtx.currentTime + 0.05;
     [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84].forEach((note, i) => khim(note, t + i * 0.06, 0.35, out));
+    // and the angels sing a chord
+    const swell = vowel(out);
+    [60, 64, 67, 72].forEach(note => voice(note, t + 0.2, 2.8, 0.16, swell));
+  }
+
+  // "aah" filter: three vowel resonances, so plain tones sound sung
+  function vowel(out) {
+    const input = audioCtx.createGain();
+    for (const [freq, q, gain] of [[800, 6, 1], [1150, 8, 0.5], [2900, 10, 0.12]]) {
+      const band = audioCtx.createBiquadFilter();
+      const g = audioCtx.createGain();
+      band.type = 'bandpass';
+      band.frequency.value = freq;
+      band.Q.value = q;
+      g.gain.value = gain;
+      input.connect(band).connect(g).connect(out);
+    }
+    return input;
+  }
+
+  // one choir voice: two slightly detuned tones with a gentle vibrato,
+  // fading in and out slowly like a held "aah"
+  function voice(note, t, len, vol, into) {
+    const env = audioCtx.createGain();
+    env.gain.setValueAtTime(0.0001, t);
+    env.gain.linearRampToValueAtTime(vol, t + 0.7);
+    env.gain.setValueAtTime(vol, t + len - 0.8);
+    env.gain.linearRampToValueAtTime(0.0001, t + len);
+    env.connect(into);
+
+    const lfo = audioCtx.createOscillator();
+    const depth = audioCtx.createGain();
+    lfo.frequency.value = 4.8 + Math.random();
+    depth.gain.value = 18; // cents
+    lfo.connect(depth);
+    lfo.start(t);
+    lfo.stop(t + len + 0.05);
+
+    for (const cents of [-7, 7]) {
+      const osc = audioCtx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.value = freqOf(note);
+      osc.detune.value = cents;
+      depth.connect(osc.detune);
+      osc.connect(env);
+      osc.start(t);
+      osc.stop(t + len + 0.05);
+    }
+  }
+
+  // choir chord under the tune: root, fifth and octave
+  function choir(root, t, len) {
+    for (const step of [12, 19, 24]) voice(root + step, t, len, 0.12, choirIn);
   }
 
   // fading noise = the echo of a big room

@@ -116,7 +116,8 @@ The event has a reminder 1 hour before (`reminderMinutes` in `meeting.js`).
 
 The default tune is a short Khmer-style melody written for this page, in the five-note scale (C D E G A).
 The browser plays it with the Web Audio API: the melody sounds like a roneat (wooden xylophone, played in octaves with rolls on long notes),
-with a khim (hammered dulcimer) underneath, and chhing (small cymbals) and skor (drum) keeping time. A khim sweep plays when the seal breaks.
+with a khim (hammered dulcimer) underneath, chhing (small cymbals) and skor (drum) keeping time, and a soft wordless "aah" choir, like angels singing.
+When the seal breaks, a khim sweep plays and the choir swells. The choir is made by filtering plain tones into an "aah" vowel, so it has no words.
 There is no audio file and no copyright issue. It fades in quietly (volume 0.3), stops after 3 minutes, and starts muted for people who turn on "reduce motion".
 
 To change the tune, edit `MELODY` (notes as MIDI numbers, with lengths in beats; one loop is 8 bars of 4 beats) and `ROOTS` (one khim note per bar) in `index.html`.
