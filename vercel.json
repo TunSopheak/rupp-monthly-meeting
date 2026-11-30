@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/meeting.ics", "destination": "/api/ics" }
+  ]
+}
