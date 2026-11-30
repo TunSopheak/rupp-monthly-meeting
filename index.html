@@ -155,6 +155,35 @@
 
   .confetti{position:fixed;width:10px;height:14px;top:50%;left:50%;z-index:10;pointer-events:none;border-radius:3px}
 
+  /* RSVP */
+  .rsvp-card{text-align:center}
+  .rsvp-card h2{justify-content:center}
+  .rsvp-sub{font-size:13.5px;color:#7a6660;margin:-6px 0 12px}
+  .rsvp-btns{display:grid;gap:10px}
+  .rsvp-btn{font-family:inherit;font-weight:700;font-size:16px;border:2px solid transparent;border-radius:20px;padding:14px 12px;cursor:pointer;
+    transition:transform .2s, box-shadow .2s, background .2s;color:var(--navy)}
+  .rsvp-btn:active{transform:scale(.96)}
+  .rsvp-btn.yes{background:var(--mint)}
+  .rsvp-btn.no{background:var(--pink)}
+  .rsvp-btn.on{border-color:#e85d82;box-shadow:0 6px 16px rgba(232,93,130,.2)}
+  .rsvp-btn:disabled{opacity:.6;cursor:default}
+  .reason{text-align:left;margin-top:12px}
+  .reason[hidden],.rsvp-done[hidden],.rsvp-form[hidden],.rsvp-err[hidden]{display:none}
+  .reason label{font-size:14px;font-weight:700}
+  .reason textarea{width:100%;font-family:inherit;font-size:15px;line-height:1.7;padding:10px 14px;border-radius:16px;border:2px solid var(--pink);
+    background:var(--cream);color:var(--ink);resize:vertical;outline:none;margin-top:4px}
+  .reason textarea:focus{border-color:#e85d82}
+  .reason-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+  .reason-foot small{font-size:12px;color:#9a8580}
+  .btn:disabled{opacity:.45;cursor:default;box-shadow:none}
+  .rsvp-err{color:#d6336c;font-size:13.5px;margin-top:8px}
+  .hug{font-size:64px;line-height:1.3;display:inline-block}
+  .rsvp-done.play .hug{animation:hug 1.2s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes hug{0%{transform:scale(.3) rotate(-20deg)}40%{transform:scale(1.25) rotate(8deg)}60%{transform:scale(.95) rotate(-4deg)}100%{transform:none}}
+  .rsvp-msg{font-weight:700;font-size:16px;color:#d9711a}
+  .rsvp-answer{background:var(--cream);border-radius:16px;padding:8px 14px;margin:10px 0 12px;font-size:14.5px}
+  .heart{position:fixed;z-index:15;pointer-events:none;font-size:22px}
+
   /* calendar popup */
   .pop-bg{position:fixed;inset:0;z-index:20;background:rgba(51,51,51,.35);display:flex;align-items:center;justify-content:center;padding:18px}
   .pop-bg[hidden]{display:none}
@@ -253,6 +282,32 @@
     </ol>
   </div>
 
+  <div class="card rsvp-card reveal" id="rsvp" style="animation-delay:.72s">
+    <h2>💌 តើអ្នកនឹងចូលរួមទេ?</h2>
+    <div class="rsvp-form" id="rsvpForm">
+      <p class="rsvp-sub">សូមប្រាប់ពួកយើងជាមុន ដើម្បីងាយស្រួលរៀបចំ</p>
+      <div class="rsvp-btns">
+        <button class="rsvp-btn yes" data-status="yes">✅ ខ្ញុំនឹងចូលរួម</button>
+        <button class="rsvp-btn no" data-status="no">🙏 ខ្ញុំមិនអាចចូលរួមបាន</button>
+      </div>
+      <div class="reason" id="reasonBox" hidden>
+        <label for="reason">សូមប្រាប់មូលហេតុ (ដើម្បីសុំច្បាប់ជាមុន)</label>
+        <textarea id="reason" maxlength="300" rows="3" placeholder="ឧ. ខ្ញុំមានប្រឡងនៅថ្ងៃនោះ"></textarea>
+        <div class="reason-foot">
+          <small id="reasonCount">០/៣០០</small>
+          <button class="btn primary" id="reasonSend" disabled>ផ្ញើ 💌</button>
+        </div>
+      </div>
+      <p class="rsvp-err" id="rsvpErr" role="alert" hidden></p>
+    </div>
+    <div class="rsvp-done" id="rsvpDone" hidden>
+      <span class="hug" id="hug">🤗</span>
+      <p class="rsvp-msg" id="rsvpMsg"></p>
+      <p class="rsvp-answer" id="rsvpAnswer"></p>
+      <button class="btn soft" id="rsvpChange">✏️ ប្តូរចម្លើយ</button>
+    </div>
+  </div>
+
   <div class="card reveal" style="animation-delay:.8s">
     <h2>🌷 សេចក្តីណែនាំសម្រាប់អ្នកចូលរួម</h2>
     <ul class="notes">
@@ -320,6 +375,7 @@
   }
 
   const khNum = n => String(n).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d]);
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // who is opening? asked once, then remembered
   const NAME_KEY = 'rupp:name';
@@ -438,6 +494,7 @@
     if (opened) return;
     opened = true;
     trackOpen();
+    restoreRsvp();
     envelope.classList.add('opening');
     setTimeout(burst, 700);
     setTimeout(() => {
@@ -544,6 +601,121 @@
       else { await navigator.clipboard.writeText(location.href); alert('បានចម្លងលីងរួចហើយ! ✨'); }
     } catch (e) {}
   });
+
+  // RSVP: will you come?
+  const RSVP_KEY = 'rupp:rsvp:' + MEETING.id;
+  const rsvpForm = document.getElementById('rsvpForm');
+  const rsvpDone = document.getElementById('rsvpDone');
+  const reasonBox = document.getElementById('reasonBox');
+  const reasonEl = document.getElementById('reason');
+  const reasonSend = document.getElementById('reasonSend');
+  const rsvpErr = document.getElementById('rsvpErr');
+  const rsvpBtns = document.querySelectorAll('.rsvp-btn');
+
+  function savedRsvp() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(RSVP_KEY));
+      return saved && saved.name === myName ? saved : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function restoreRsvp() {
+    const saved = savedRsvp();
+    if (saved) showAnswer(saved, false);
+  }
+
+  function showAnswer(answer, celebrate) {
+    const yes = answer.status === 'yes';
+    rsvpForm.hidden = true;
+    rsvpDone.hidden = false;
+    document.getElementById('hug').textContent = yes ? '🤗' : '🧸';
+    document.getElementById('rsvpMsg').textContent = yes
+      ? `អរគុណ ${myName}! យើងរង់ចាំជួបអ្នក 🧡`
+      : `អរគុណ ${myName} ដែលបានប្រាប់ជាមុន 🙏`;
+    document.getElementById('rsvpAnswer').textContent = yes
+      ? 'ចម្លើយរបស់អ្នក៖ ✅ នឹងចូលរួម'
+      : 'ចម្លើយរបស់អ្នក៖ 🙏 មិនអាចចូលរួម — ' + answer.reason;
+    if (celebrate) {
+      rsvpDone.classList.remove('play');
+      void rsvpDone.offsetWidth; // restart the animation
+      rsvpDone.classList.add('play');
+      hearts(document.getElementById('hug'));
+    }
+  }
+
+  async function sendRsvp(status, reason = '') {
+    rsvpErr.hidden = true;
+    rsvpBtns.forEach(b => { b.disabled = true; });
+    reasonSend.disabled = true;
+    try {
+      const res = await fetch('/api/rsvp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: myName, status, reason })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      localStorage.setItem(RSVP_KEY, JSON.stringify({ ...data.answer, name: myName }));
+      showAnswer(data.answer, true);
+    } catch (e) {
+      rsvpErr.textContent = e.message === 'too_many'
+        ? 'សូមរង់ចាំមួយភ្លែត ហើយព្យាយាមម្តងទៀត'
+        : 'ផ្ញើមិនបានទេ 😢 សូមពិនិត្យអ៊ីនធឺណិត ហើយព្យាយាមម្តងទៀត';
+      rsvpErr.hidden = false;
+    }
+    rsvpBtns.forEach(b => { b.disabled = false; });
+    updateReason();
+  }
+
+  function updateReason() {
+    reasonSend.disabled = !reasonEl.value.trim();
+    document.getElementById('reasonCount').textContent = khNum(reasonEl.value.length) + '/៣០០';
+  }
+
+  rsvpBtns.forEach(btn => btn.addEventListener('click', () => {
+    rsvpBtns.forEach(b => b.classList.toggle('on', b === btn));
+    if (btn.dataset.status === 'yes') {
+      reasonBox.hidden = true;
+      sendRsvp('yes');
+    } else {
+      reasonBox.hidden = false;
+      reasonEl.focus();
+    }
+  }));
+  reasonEl.addEventListener('input', updateReason);
+  reasonSend.addEventListener('click', () => sendRsvp('no', reasonEl.value.trim()));
+  document.getElementById('rsvpChange').addEventListener('click', () => {
+    const saved = savedRsvp();
+    if (saved?.status === 'no') reasonEl.value = saved.reason;
+    rsvpBtns.forEach(b => b.classList.remove('on'));
+    reasonBox.hidden = true;
+    rsvpDone.hidden = true;
+    rsvpForm.hidden = false;
+    updateReason();
+  });
+
+  // little hearts flying out
+  function hearts(from) {
+    if (reducedMotion) return;
+    const r = from.getBoundingClientRect();
+    const icons = ['💖', '🧡', '💛', '💗', '✨'];
+    for (let i = 0; i < 14; i++) {
+      const h = document.createElement('span');
+      h.className = 'heart';
+      h.textContent = icons[i % icons.length];
+      h.style.left = r.left + r.width / 2 + 'px';
+      h.style.top = r.top + r.height / 2 + 'px';
+      document.body.appendChild(h);
+      const x = (Math.random() - 0.5) * 240;
+      const y = -120 - Math.random() * 160;
+      h.animate([
+        { transform: 'translate(-50%,-50%) scale(.4)', opacity: 1 },
+        { transform: `translate(${x}px, ${y}px) scale(1.2)`, opacity: 0 }
+      ], { duration: 1200 + Math.random() * 600, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => h.remove();
+    }
+  }
 </script>
 </body>
 </html>
