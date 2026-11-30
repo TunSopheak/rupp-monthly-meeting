@@ -21,7 +21,7 @@ export const GET = route(async request => {
     db.get(`${KEY}:daily`)
   ]);
   return json({
-    meeting: { id: MEETING.id, title: MEETING.title, start: MEETING.start },
+    meeting: { id: MEETING.id, title: MEETING.letter.heading, start: MEETING.start },
     views,
     rsvp,
     opens: Number(opens) || 0,

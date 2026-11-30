@@ -1,4 +1,5 @@
-import { MEETING, buildICS } from '../meeting.js';
+import { MEETING } from '../meeting.js';
+import { buildICS } from '../js/calendar-links.js';
 
 // served as /meeting.ics (see vercel.json). "inline" makes iPhone Safari
 // show the Add to Calendar sheet instead of downloading a file.
