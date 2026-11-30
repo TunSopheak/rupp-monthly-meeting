@@ -58,27 +58,71 @@
   /* ---------- envelope screen ---------- */
   .intro{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:5;transition:opacity .8s ease, visibility .8s}
   .intro.hide{opacity:0;visibility:hidden}
-  .hello{font-weight:700;font-size:clamp(18px,4.5vw,24px);margin-bottom:28px;text-align:center;padding:0 20px;animation:bob 2.4s ease-in-out infinite}
-  .hello span{color:var(--orange)}
+  .intro > *{position:relative;z-index:1}
+  .hello{font-weight:700;font-size:clamp(18px,4.5vw,24px);margin-bottom:66px;text-align:center;padding:0 20px;animation:bob 2.4s ease-in-out infinite;
+    color:#8a5a12;text-shadow:0 0 18px rgba(255,236,170,.9)}
   @keyframes bob{50%{transform:translateY(-6px)}}
 
-  /* drops in, then floats; the envelope inside tilts toward your finger */
-  .env-wrap{perspective:900px;animation:dropIn .9s cubic-bezier(.3,1.5,.5,1) both, float 3.2s ease-in-out .9s infinite}
-  @keyframes dropIn{0%{transform:translateY(-110vh) rotate(-25deg)}100%{transform:none}}
-  @keyframes float{0%,100%{transform:none}50%{transform:translateY(-8px) rotate(1.5deg)}}
+  /* heavenly sky: slow light rays and clouds */
+  .intro > .sky{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+    background:radial-gradient(ellipse at 50% 30%,rgba(255,250,228,.95),rgba(255,238,200,.45) 40%,transparent 72%)}
+  .rays{position:absolute;left:50%;top:38%;width:140vmax;height:140vmax;transform:translate(-50%,-50%);
+    background:repeating-conic-gradient(rgba(255,226,140,.32) 0deg 5deg,transparent 5deg 15deg);
+    -webkit-mask-image:radial-gradient(circle,#000 0%,transparent 50%);mask-image:radial-gradient(circle,#000 0%,transparent 50%);
+    animation:spin 80s linear infinite}
+  @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+  .cloud{position:absolute;bottom:-50px;width:70vw;height:130px;background:#fff;border-radius:50%;filter:blur(16px);opacity:.9;
+    animation:drift 16s ease-in-out infinite alternate}
+  .cloud.c1{left:-20vw} .cloud.c2{left:30vw;bottom:-70px;animation-delay:-6s} .cloud.c3{left:60vw;animation-delay:-11s}
+  @keyframes drift{to{transform:translateX(8vw)}}
+  .beam{position:absolute;left:50%;top:0;width:220px;height:100%;transform:translateX(-50%) scaleX(0);opacity:0;
+    background:linear-gradient(180deg,rgba(255,248,214,.95),rgba(255,236,170,.55) 60%,transparent);filter:blur(8px);
+    transition:transform .5s ease-out, opacity .5s}
+  .intro.opening .beam{transform:translateX(-50%) scaleX(1);opacity:1}
+  .intro.flash::after{content:"";position:fixed;inset:0;z-index:10;background:#fffbea;pointer-events:none;animation:flash .8s ease-out forwards}
+  @keyframes flash{0%{opacity:0}35%{opacity:.95}100%{opacity:0}}
+
+  /* comes down from the sky, then floats; the envelope inside tilts toward your finger */
+  .env-wrap{position:relative;perspective:900px;animation:descend 1.6s cubic-bezier(.2,.8,.3,1) both, float 3.2s ease-in-out 1.6s infinite}
+  @keyframes descend{0%{transform:translateY(-60vh) scale(.5);opacity:0}60%{opacity:1}100%{transform:none}}
+  @keyframes float{0%,100%{transform:none}50%{transform:translateY(-10px)}}
   .env-wrap.open{animation:none}
-  .envelope{position:relative;width:min(300px,78vw);aspect-ratio:3/2;cursor:pointer;perspective:800px;
+  /* warm glow behind */
+  .aura{position:absolute;left:50%;top:50%;width:170%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(255,240,180,.95) 0%,rgba(255,214,120,.4) 30%,transparent 62%);animation:aura 3s ease-in-out infinite}
+  @keyframes aura{50%{transform:translate(-50%,-50%) scale(1.12);opacity:.8}}
+  /* halo and wings */
+  .halo{position:absolute;left:50%;top:-30%;width:38%;height:16%;transform:translateX(-50%);border-radius:50%;z-index:6;
+    border:5px solid #FFD54A;box-shadow:0 0 16px 3px rgba(255,213,74,.9),inset 0 0 10px rgba(255,213,74,.9);
+    animation:haloBob 2.4s ease-in-out infinite;transition:transform .8s ease-in, opacity .8s}
+  @keyframes haloBob{50%{transform:translateX(-50%) translateY(-6px)}}
+  .wing{position:absolute;top:-20%;width:33%;z-index:-1;filter:drop-shadow(0 6px 10px rgba(201,150,40,.25))}
+  .wing.left{right:89%;transform-origin:100% 55%;animation:flapL 1.8s ease-in-out infinite}
+  .wing.right{left:89%;transform-origin:0 55%;animation:flapR 1.8s ease-in-out infinite}
+  .wing svg{display:block;width:100%;height:auto}
+  .wing.right svg{transform:scaleX(-1)}
+  @keyframes flapL{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-14deg)}}
+  @keyframes flapR{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(14deg)}}
+  .envelope.opening .wing.left{animation:flyL .9s ease-in forwards}
+  .envelope.opening .wing.right{animation:flyR .9s ease-in forwards}
+  @keyframes flyL{to{transform:translate(-80px,-160px) rotate(-30deg);opacity:0}}
+  @keyframes flyR{to{transform:translate(80px,-160px) rotate(30deg);opacity:0}}
+  .envelope.opening .halo{animation:none;transform:translateX(-50%) translateY(-120px) scale(1.4);opacity:0}
+  .envelope{--w:min(270px,66vw);position:relative;width:var(--w);aspect-ratio:3/2;cursor:pointer;perspective:800px;
     filter:drop-shadow(0 18px 25px rgba(247,148,29,.25));-webkit-tap-highlight-color:transparent;
     transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(var(--s,1));transition:transform .25s ease-out}
   .envelope.pressed{--s:.94}
   .envelope.zoom{transform:scale(2.2) translateY(-8%);opacity:0;transition:transform .7s ease-in, opacity .5s ease-in .2s}
-  .env-back{position:absolute;inset:0;background:#FFC98B;border-radius:14px}
+  .env-back{position:absolute;inset:0;background:#FFC98B;border-radius:14px;box-shadow:inset 0 0 0 3px #FFE08A}
   .env-letter{position:absolute;left:8%;right:8%;top:8%;bottom:8%;background:var(--cream);border-radius:10px;z-index:1;
     display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--orange);font-size:15px;
     transition:transform .9s cubic-bezier(.3,1.4,.5,1) .7s}
+  .env-letter small{display:block;font-size:12px;color:#b8860b;letter-spacing:1px}
+  .env-letter div{text-align:center;line-height:1.7;opacity:0;transition:opacity .4s .8s}
+  .envelope.opening .env-letter div{opacity:1}
   .env-to{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);z-index:4;max-width:84%;background:#fff;border-radius:999px;
     padding:0 14px;font-size:13px;font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-    box-shadow:0 3px 8px rgba(0,0,0,.08);transition:opacity .3s}
+    border:1.5px solid #F9C021;box-shadow:0 3px 8px rgba(0,0,0,.08);transition:opacity .3s}
   .env-to span{color:var(--orange)}
   .envelope.opening .env-to{opacity:0}
   /* light sweeping across */
@@ -88,19 +132,19 @@
   @keyframes shine{0%{left:-60%}45%,100%{left:130%}}
   .envelope.opening .env-shine{display:none}
   .env-front{position:absolute;inset:0;border-radius:14px;overflow:hidden;z-index:2}
-  .env-front::before,.env-front::after{content:"";position:absolute;bottom:0;width:0;height:0;border-bottom:calc(min(300px,78vw)*0.42) solid #FFB561}
-  .env-front::before{left:0;border-right:calc(min(300px,78vw)*0.55) solid transparent}
-  .env-front::after{right:0;border-left:calc(min(300px,78vw)*0.55) solid transparent}
+  .env-front::before,.env-front::after{content:"";position:absolute;bottom:0;width:0;height:0;border-bottom:calc(var(--w)*0.42) solid #FFB561}
+  .env-front::before{left:0;border-right:calc(var(--w)*0.55) solid transparent}
+  .env-front::after{right:0;border-left:calc(var(--w)*0.55) solid transparent}
   .env-flap{position:absolute;top:0;left:0;right:0;height:62%;transform-origin:top;transition:transform .6s ease .25s, z-index 0s .55s;z-index:3}
   .env-flap svg{width:100%;height:100%;display:block}
   .seal{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;
-    background:radial-gradient(circle at 35% 35%,#ff8fab,#e85d82);display:flex;align-items:center;justify-content:center;
-    font-size:26px;z-index:4;box-shadow:0 4px 10px rgba(232,93,130,.4);animation:pulse 1.6s ease-in-out infinite;transition:transform .4s, opacity .4s}
+    background:radial-gradient(circle at 35% 30%,#FFF1B0,#F9C021 45%,#D98E0B);display:flex;align-items:center;justify-content:center;
+    font-size:26px;z-index:4;border:2px solid #FFE79A;box-shadow:0 4px 12px rgba(201,130,10,.45);animation:pulse 1.6s ease-in-out infinite;transition:transform .4s, opacity .4s}
   @keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.1)}}
   /* ring that says "tap here" */
-  .seal::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid #ff8fab;animation:ring 1.6s ease-out infinite}
+  .seal::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:3px solid #FFD54A;animation:ring 1.6s ease-out infinite}
   @keyframes ring{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.7);opacity:0}}
-  .envelope.pressed .seal{box-shadow:0 0 0 8px rgba(255,143,171,.35),0 4px 10px rgba(232,93,130,.4)}
+  .envelope.pressed .seal{box-shadow:0 0 0 8px rgba(255,213,74,.4),0 4px 12px rgba(201,130,10,.45)}
   .envelope.opening .seal{animation:sealPop .45s ease-in forwards}
   .envelope.opening .seal::after{display:none}
   @keyframes sealPop{40%{transform:translate(-50%,-50%) scale(1.5) rotate(-15deg)}100%{transform:translate(-50%,-50%) scale(0) rotate(40deg);opacity:0}}
@@ -259,6 +303,12 @@
 
 <!-- envelope screen -->
 <section class="intro" id="intro">
+  <div class="sky" aria-hidden="true">
+    <div class="rays"></div>
+    <div class="beam"></div>
+    <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  </div>
+
   <!-- step 1: your name -->
   <form class="who" id="who" hidden novalidate>
     <div class="who-card">
@@ -272,20 +322,38 @@
 
   <!-- step 2: the envelope -->
   <div class="env-step" id="envStep" hidden>
-    <p class="hello">អ្នកមានសំបុត្រមួយ 💌</p>
+    <p class="hello">✨ ទេវតាបានផ្ញើសំបុត្រមកអ្នក ✨</p>
     <div class="env-wrap" id="envWrap">
+      <div class="aura"></div>
       <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="ចុចដើម្បីបើកសំបុត្រ">
+        <div class="wing left"><svg viewBox="0 0 120 100"><use href="#wing"/></svg></div>
+        <div class="wing right"><svg viewBox="0 0 120 100"><use href="#wing"/></svg></div>
+        <div class="halo"></div>
         <div class="env-back"></div>
-        <div class="env-letter">ប្រជុំខែធ្នូ ✨</div>
+        <div class="env-letter"><div><small>លិខិតអញ្ជើញ</small>ប្រជុំខែធ្នូ ✨</div></div>
         <div class="env-front"></div>
         <div class="env-to">ជូន៖ <span id="envTo"></span></div>
         <div class="env-flap">
-          <svg viewBox="0 0 300 124" preserveAspectRatio="none"><path d="M0 0 H300 L150 124 Z" fill="#FFA94D"/></svg>
+          <svg viewBox="0 0 300 124" preserveAspectRatio="none">
+            <defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD45E"/><stop offset="1" stop-color="#F7A23B"/></linearGradient></defs>
+            <path d="M0 0 H300 L150 124 Z" fill="url(#gold)"/>
+          </svg>
         </div>
-        <div class="seal" id="seal">🧡</div>
+        <div class="seal" id="seal">🕊️</div>
         <div class="env-shine"></div>
       </div>
     </div>
+    <!-- one angel wing, drawn once and reused -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="feather" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#FFF1CC"/></linearGradient>
+        <g id="wing">
+          <path d="M118 48 C96 14 56 2 6 8 C18 15 20 19 12 25 C28 29 28 34 18 41 C34 44 34 50 26 57 C42 58 44 64 38 72 C52 72 58 76 56 84 C80 80 100 70 118 62 Z"
+            fill="url(#feather)" stroke="#E8B84A" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M112 50 C90 30 60 22 24 22 M110 56 C88 44 62 40 30 40 M108 60 C88 56 66 56 42 58" fill="none" stroke="#EFC970" stroke-width="1.6" stroke-linecap="round"/>
+        </g>
+      </defs>
+    </svg>
     <button class="tap" id="tapBtn">👆 ចុចដើម្បីបើក</button>
     <button class="not-me" id="notMe"></button>
   </div>
@@ -502,10 +570,15 @@
     envelope.style.setProperty('--ry', '0deg');
     envWrap.classList.add('open');
     envStep.classList.add('opening');
+    intro.classList.add('opening'); // light beam from above
     envelope.classList.add('opening');
-    hearts(document.getElementById('seal'));
+    chime();
+    hearts(document.getElementById('seal'), ['✨', '⭐', '💛', '✦', '🌟']);
     setTimeout(burst, 900);
-    setTimeout(() => envelope.classList.add('zoom'), 1700);
+    setTimeout(() => {
+      envelope.classList.add('zoom');
+      intro.classList.add('flash');
+    }, 1700);
     setTimeout(() => {
       intro.classList.add('hide');
       letter.classList.add('show');
@@ -539,7 +612,7 @@
 
   // confetti pop
   function burst() {
-    const colors = ['#F7941D', '#F9C021', '#ff8fab', '#7cc6fe', '#8ee3b5'];
+    const colors = ['#F9C021', '#FFE08A', '#F7941D', '#fff', '#ff8fab'];
     for (let i = 0; i < 70; i++) {
       const c = document.createElement('div');
       c.className = 'confetti';
@@ -729,7 +802,7 @@
   const MUTE_KEY = 'rupp:muted';
   const musicBtn = document.getElementById('musicBtn');
   let muted = localStorage.getItem(MUTE_KEY) ? localStorage.getItem(MUTE_KEY) === '1' : reducedMotion;
-  let audioCtx, master, audioEl, tuneTimer, endTimer;
+  let audioCtx, master, hall, audioEl, tuneTimer, endTimer;
   let playing = false;
 
   // a short music-box tune written for this page: [note, beats, bass note]
@@ -749,6 +822,12 @@
       master = audioCtx.createGain();
       master.gain.value = 0;
       master.connect(audioCtx.destination);
+      // soft echo, like music in a big hall
+      hall = audioCtx.createConvolver();
+      hall.buffer = echo(2.8);
+      const wet = audioCtx.createGain();
+      wet.gain.value = 0.35;
+      master.connect(hall).connect(wet).connect(audioCtx.destination);
     }
     audioCtx.resume();
     if (MUSIC_FILE) {
@@ -804,7 +883,7 @@
   }
 
   // one music-box note: a soft tone plus a quick bright ping
-  function pluck(note, t, vol) {
+  function pluck(note, t, vol, out = master) {
     const freq = 440 * 2 ** ((note - 69) / 12);
     for (const [mult, v, len] of [[1, vol, 1.6], [4, vol * 0.12, 0.4]]) {
       const osc = audioCtx.createOscillator();
@@ -813,10 +892,32 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(v, t + 0.01);
       g.gain.exponentialRampToValueAtTime(0.0001, t + len);
-      osc.connect(g).connect(master);
+      osc.connect(g).connect(out);
       osc.start(t);
       osc.stop(t + len);
     }
+  }
+
+  // harp sweep when the seal breaks
+  function chime() {
+    if (!audioCtx || muted) return;
+    const out = audioCtx.createGain();
+    out.gain.value = 0.35;
+    out.connect(audioCtx.destination);
+    out.connect(hall);
+    const t = audioCtx.currentTime + 0.05;
+    [72, 76, 79, 81, 84, 88, 91, 93, 96].forEach((note, i) => pluck(note, t + i * 0.07, 0.4, out));
+  }
+
+  // fading noise = the echo of a big room
+  function echo(seconds) {
+    const len = audioCtx.sampleRate * seconds;
+    const buf = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3;
+    }
+    return buf;
   }
 
   function updateMusicBtn() {
@@ -849,10 +950,9 @@
   });
 
   // little hearts flying out
-  function hearts(from) {
+  function hearts(from, icons = ['💖', '🧡', '💛', '💗', '✨']) {
     if (reducedMotion) return;
     const r = from.getBoundingClientRect();
-    const icons = ['💖', '🧡', '💛', '💗', '✨'];
     for (let i = 0; i < 14; i++) {
       const h = document.createElement('span');
       h.className = 'heart';
