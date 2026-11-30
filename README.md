@@ -5,7 +5,7 @@ Live at https://rupp-monthly-meeting.vercel.app. Vercel deploys automatically on
 
 What the page does:
 
-- Asks "who are you?" once (name picker from `members.json`), then shows the envelope
+- Asks for the visitor's name once (they type it), then opens the envelope
 - Records who opened it (`/api/track`) and who will come (`/api/rsvp`)
 - Plays a soft music box tune after the envelope is tapped (🔊/🔇 button in the corner)
 - Countdown, "add to calendar" and share buttons
@@ -17,7 +17,6 @@ What the page does:
 | --- | --- |
 | `index.html` | The notice page (HTML, CSS and JS in one file) |
 | `meeting.js` | **The meeting details**: ID, title, start/end time, place, calendar description |
-| `members.json` | The scholar list for the name picker and the admin table |
 | `admin.html` | Results page for the organiser |
 | `api/` | Vercel Functions: `track`, `rsvp`, `admin`, `ics` |
 | `assets/og-image.png` | The picture Telegram shows in the link preview |
@@ -39,17 +38,13 @@ What the page does:
    node scripts/make-images.mjs
    ```
    It uses the Chrome already on your computer (set `CHROME_PATH` if it can't find it). Open `assets/og-image.png` and check that the Khmer text looks right.
-4. **`members.json`**: add or remove scholars. Format:
-   ```json
-   [{ "name": "ទុន សុភ័ក្ខ", "year": 4 }]
-   ```
-5. Push:
+4. Push:
    ```bash
    git add .
    git commit -m "Meeting notice for 10 Jan 2027"
    git push
    ```
-6. Refresh the Telegram preview (see below) before you send the link.
+5. Refresh the Telegram preview (see below) before you send the link.
 
 ### Reset data for a new month
 
@@ -57,17 +52,22 @@ Changing `MEETING.id` is the reset: the new month starts at zero and the old mon
 Old data deletes itself after about 4 months. To delete it sooner, open the database in Upstash
 (Vercel → Storage → your database → Open in Upstash → Data Browser) and delete the keys that start with `meeting:<old id>`.
 
-To clear a test answer during the same month, delete the field (the person's name) in the hash `meeting:<id>:rsvp` or `meeting:<id>:views`.
+To clear a test answer during the same month, delete the field (the person's name in lowercase, single spaces) in the hash `meeting:<id>:rsvp` or `meeting:<id>:views`.
 
 ## See the results
 
 Open https://rupp-monthly-meeting.vercel.app/admin.html and enter the admin password.
 
-- Summary: total members, opened, coming, can't come, no answer yet
-- "Not opened yet" and "no answer yet" lists, so you know who to remind
-- **Copy reminder list** copies a ready message to paste into the Telegram group
+- Cards: how many opened the page, will attend, can't attend
+- One table, newest first: name, first opened time, answer, reason. Filter it by answer (all / attending / not attending / no answer yet).
 - **Export CSV** downloads everything (opens fine in Excel and Google Sheets, Khmer included)
-- People who typed a name under "ផ្សេងៗ" show at the bottom of the table marked `ក្រៅបញ្ជី`. If one of them is really a member with a different spelling, fix `members.json`.
+
+There is no member list. People type their own name, so **the admin page only shows people who opened the page**.
+To find who hasn't opened it yet, compare the table with your Telegram group.
+
+Names are saved as typed, but matched by a normalized key (trimmed, single spaces, lowercase for Latin letters).
+So "Tun Sopheak" and "tun  sopheak" count as one person, and their opens and RSVP merge.
+Different spellings (e.g. "Sopheak Tun", or a Khmer name vs. an English one) still show as separate rows.
 
 The password is only checked on the server (`/api/admin`). It is never in the page code.
 
@@ -129,13 +129,13 @@ To use a real track instead:
 Students should feel safe tapping the link, so:
 
 - The Telegram preview has a proper picture, title and description with the organisation's name (Open Graph tags + `assets/og-image.png`)
-- The page shows "Child's Dream Cambodia · RUPP Scholar Team" on the first screen, in the header and in the footer, with a contact line
-- **It only asks for a name.** It never asks for passwords, phone numbers, money or other personal data, and the footer says so. Real scams usually ask for one of those.
-- Before the picker, the page says the name is recorded and why
+- The page shows "Child's Dream Cambodia · RUPP Scholar Team" in the header and the footer, with a Telegram contact
+- **It only asks for a name.** It never asks for passwords, phone numbers, money or other personal data. Real scams usually ask for one of those.
+- Under the name box, one short line says the name is only used to record attendance
 - Security headers in `vercel.json`: `Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`
 - HTTPS everywhere (Vercel does this automatically)
 
-Remember to put your real Telegram username in the footer link in `index.html` (search for `your_telegram_username`).
+The footer links to https://t.me/TunSopheak for questions.
 
 ### Refresh Telegram's cached preview
 
@@ -154,5 +154,4 @@ Add it in Vercel → project → Settings → Domains. Then update the URLs in t
 
 ## Privacy note
 
-`members.json` is public (the picker needs it), so it should contain only names and years.
-Opens, RSVPs and reasons are only visible on the password-protected admin page.
+The page only asks for a name. Opens, RSVPs and reasons are only visible on the password-protected admin page.
