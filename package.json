@@ -2,6 +2,9 @@
   "name": "rupp-monthly-meeting",
   "private": true,
   "type": "module",
+  "scripts": {
+    "update-preview": "node scripts/update-preview.mjs"
+  },
   "dependencies": {
     "@upstash/redis": "^1.41.1"
   }
