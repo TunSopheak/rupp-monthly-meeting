@@ -918,7 +918,7 @@
   const MUTE_KEY = 'rupp:muted';
   const musicBtn = document.getElementById('musicBtn');
   let muted = localStorage.getItem(MUTE_KEY) ? localStorage.getItem(MUTE_KEY) === '1' : reducedMotion;
-  let audioCtx, master, hall, choirIn, audioEl, tuneTimer, endTimer;
+  let audioCtx, master, hall, choirMouths, throat, breathNoise, audioEl, tuneTimer, endTimer;
   let playing = false;
 
   // a short Khmer-style tune written for this page, in the five-note scale (C D E G A).
@@ -952,7 +952,9 @@
       const wet = audioCtx.createGain();
       wet.gain.value = 0.35;
       master.connect(hall).connect(wet).connect(audioCtx.destination);
-      choirIn = vowel(master);
+      throat = throatWave();
+      breathNoise = noise(2);
+      choirMouths = mouths(master);
     }
     audioCtx.resume();
     if (MUSIC_FILE) {
@@ -1108,58 +1110,107 @@
     const t = audioCtx.currentTime + 0.05;
     [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84].forEach((note, i) => khim(note, t + i * 0.06, 0.35, out));
     // and the angels sing a chord
-    const swell = vowel(out);
-    [60, 64, 67, 72].forEach(note => voice(note, t + 0.2, 2.8, 0.22, swell));
+    sing([60, 64, 67, 72], t + 0.2, 2.8, SWELL_VOL, mouths(out));
   }
 
-  // "aah" filter: three vowel resonances, so plain tones sound sung
-  function vowel(out) {
+  // ---- choir ----
+  const CHOIR_VOL = 0.14;
+  const SWELL_VOL = 0.17;
+  const BREATH = 1.5; // breath sits about 16 dB under the voices
+
+  // vowel "aah" for two kinds of voices: [frequency, bandwidth, level]
+  const VOWELS = {
+    soprano: [[800, 80, 1], [1150, 90, 0.5], [2900, 120, 0.025], [3900, 130, 0.1], [4950, 140, 0.003]],
+    alto: [[800, 80, 1], [1150, 90, 0.63], [2800, 120, 0.1], [3500, 130, 0.016], [4950, 140, 0.001]]
+  };
+
+  // the "mouth": five resonances that turn a plain tone into "aah"
+  function vowel(out, shape) {
     const input = audioCtx.createGain();
-    for (const [freq, q, gain] of [[800, 6, 1], [1150, 8, 0.5], [2900, 10, 0.12]]) {
+    for (const [freq, width, level] of shape) {
       const band = audioCtx.createBiquadFilter();
       const g = audioCtx.createGain();
       band.type = 'bandpass';
       band.frequency.value = freq;
-      band.Q.value = q;
-      g.gain.value = gain;
+      band.Q.value = freq / width;
+      g.gain.value = level;
       input.connect(band).connect(g).connect(out);
     }
     return input;
   }
 
-  // one choir voice: two slightly detuned tones with a gentle vibrato,
-  // fading in and out slowly like a held "aah"
-  function voice(note, t, len, vol, into) {
+  // one mouth for high voices and one for low voices
+  function mouths(out) {
+    return { soprano: vowel(out, VOWELS.soprano), alto: vowel(out, VOWELS.alto) };
+  }
+
+  // throat sound: overtones fade off like a real voice, not a buzz
+  function throatWave() {
+    const size = 48;
+    const real = new Float32Array(size);
+    const imag = new Float32Array(size);
+    for (let k = 1; k < size; k++) imag[k] = 1 / k ** 1.6;
+    return audioCtx.createPeriodicWave(real, imag);
+  }
+
+  // white noise for the breath in the voice
+  function noise(seconds) {
+    const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * seconds, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  // slow fade in, hold, slow fade out
+  function held(t, len, vol, into) {
     const env = audioCtx.createGain();
     env.gain.setValueAtTime(0.0001, t);
-    env.gain.linearRampToValueAtTime(vol, t + 0.7);
-    env.gain.setValueAtTime(vol, t + len - 0.8);
+    env.gain.linearRampToValueAtTime(vol, t + 0.35);
+    env.gain.setValueAtTime(vol, t + len - 0.6);
     env.gain.linearRampToValueAtTime(0.0001, t + len);
     env.connect(into);
+    return env;
+  }
+
+  // one singer: slides up into the note, then a vibrato slowly grows
+  function singer(note, t, len, vol, into) {
+    const f = freqOf(note) * 2 ** ((Math.random() - 0.5) * 16 / 1200); // nobody is perfectly in tune
+    const osc = audioCtx.createOscillator();
+    osc.setPeriodicWave(throat);
+    osc.frequency.setValueAtTime(f * 0.98, t);
+    osc.frequency.exponentialRampToValueAtTime(f, t + 0.15);
 
     const lfo = audioCtx.createOscillator();
     const depth = audioCtx.createGain();
-    lfo.frequency.value = 4.8 + Math.random();
-    depth.gain.value = 18; // cents
-    lfo.connect(depth);
-    lfo.start(t);
-    lfo.stop(t + len + 0.05);
+    lfo.frequency.value = 5 + Math.random() * 1.2;
+    depth.gain.setValueAtTime(0, t);
+    depth.gain.linearRampToValueAtTime(f * 0.012, t + 1);
+    lfo.connect(depth).connect(osc.frequency);
 
-    for (const cents of [-7, 7]) {
-      const osc = audioCtx.createOscillator();
-      osc.type = 'sawtooth';
-      osc.frequency.value = freqOf(note);
-      osc.detune.value = cents;
-      depth.connect(osc.detune);
-      osc.connect(env);
-      osc.start(t);
-      osc.stop(t + len + 0.05);
+    osc.connect(held(t, len, vol, into));
+    for (const node of [osc, lfo]) {
+      node.start(t);
+      node.stop(t + len + 0.05);
     }
+  }
+
+  // three singers on each note, starting a moment apart, plus a little breath
+  function sing(notes, t, len, vol, mouth) {
+    for (const note of notes) {
+      const into = note >= 67 ? mouth.soprano : mouth.alto;
+      for (let i = 0; i < 3; i++) singer(note, t + Math.random() * 0.06, len, vol, into);
+    }
+    const air = audioCtx.createBufferSource();
+    air.buffer = breathNoise;
+    air.loop = true;
+    air.connect(held(t, len, vol * BREATH, mouth.soprano));
+    air.start(t, Math.random());
+    air.stop(t + len + 0.05);
   }
 
   // choir chord under the tune: root, fifth and octave
   function choir(root, t, len) {
-    for (const step of [12, 19, 24]) voice(root + step, t, len, 0.18, choirIn);
+    sing([root + 12, root + 19, root + 24], t, len, CHOIR_VOL, choirMouths);
   }
 
   // fading noise = the echo of a big room
