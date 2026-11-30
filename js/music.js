@@ -1,6 +1,6 @@
 // Background music. It starts on the envelope tap, because browsers block autoplay.
 import { icon, reducedMotion } from './ui.js';
-import { useAudio, roneat, khim, skor, chhing, choir, sealSound } from './instruments.js';
+import { useAudio, roneat, khim, skor, chhing, sealSound } from './instruments.js';
 
 // To use an mp3 instead, put it at /assets/music.mp3 and set MUSIC_FILE to that path.
 const MUSIC_FILE = '';
@@ -21,10 +21,10 @@ const MELODY = [
   [74, .5], [76, .5], [79, .5], [76, .5], [74, .5], [72, .5], [69, 1],
   [72, .5], [74, .5], [69, .5], [67, .5], [72, 2]
 ];
-const ROOTS = [48, 43, 48, 45, 45, 48, 43, 48]; // khim and choir chord for each bar
+const ROOTS = [48, 43, 48, 45, 45, 48, 43, 48]; // khim notes under each bar
 const BEAT = 60 / 84; // 84 beats per minute
 
-let ctx, master, hall, audioEl, timer, endTimer;
+let ctx, master, room, audioEl, timer, endTimer;
 let playing = false;
 let muted = localStorage.getItem(MUTE_KEY) ? localStorage.getItem(MUTE_KEY) === '1' : reducedMotion;
 const button = document.getElementById('musicBtn');
@@ -37,13 +37,13 @@ export function startMusic() {
     ctx = new AC();
     master = ctx.createGain();
     master.gain.value = 0;
-    master.connect(ctx.destination);
-    // soft echo, like music in a big hall
-    hall = ctx.createConvolver();
-    hall.buffer = echo(2.8);
-    const wet = ctx.createGain();
-    wet.gain.value = 0.35;
-    master.connect(hall).connect(wet).connect(ctx.destination);
+    // take the sharp edge off, so it sounds soft
+    const soft = ctx.createBiquadFilter();
+    soft.type = 'lowpass';
+    soft.frequency.value = 4000;
+    master.connect(soft).connect(ctx.destination);
+    room = echo();
+    master.connect(room);
     useAudio(ctx, master);
   }
   ctx.resume();
@@ -72,7 +72,7 @@ export function chime() {
   const out = ctx.createGain();
   out.gain.value = 0.4;
   out.connect(ctx.destination);
-  out.connect(hall);
+  out.connect(room);
   sealSound(out, ctx.currentTime + 0.05);
 }
 
@@ -103,20 +103,19 @@ function buildSong() {
   }
   ROOTS.forEach((root, bar) => {
     const start = bar * 4;
-    [0, 7, 12, 7, 0, 7, 12, 7].forEach((step, i) => {
-      events.push({ at: start + i / 2, play: t => khim(root + 12 + step, t, 0.09) });
+    [0, 7, 12, 7].forEach((step, i) => {
+      events.push({ at: start + i, play: t => khim(root + 12 + step, t, 0.1) });
     });
     events.push({ at: start, play: t => skor(t, true) });
     events.push({ at: start + 2, play: t => skor(t, false) });
     events.push({ at: start + 1, play: t => chhing(t, false) });
     events.push({ at: start + 3, play: t => chhing(t, true) });
-    events.push({ at: start, play: t => choir(root, t, 4 * BEAT + 0.9) });
   });
   events.sort((a, b) => a.at - b.at);
   return { events, beats: ROOTS.length * 4 };
 }
 
-// schedule notes a little ahead so the timing stays smooth
+// schedule notes 1.5 s ahead, so a busy phone never makes the music stutter
 function playTune() {
   clearInterval(timer);
   let i = 0;
@@ -124,7 +123,7 @@ function playTune() {
   timer = setInterval(() => {
     while (true) {
       const t = loopStart + SONG.events[i].at * BEAT;
-      if (t > ctx.currentTime + 1) break;
+      if (t > ctx.currentTime + 1.5) break;
       SONG.events[i].play(t);
       i++;
       if (i === SONG.events.length) {
@@ -132,18 +131,24 @@ function playTune() {
         loopStart += SONG.beats * BEAT;
       }
     }
-  }, 250);
+  }, 200);
 }
 
-// fading noise = the echo of a big room
-function echo(seconds) {
-  const len = ctx.sampleRate * seconds;
-  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
-  for (let ch = 0; ch < 2; ch++) {
-    const data = buf.getChannelData(ch);
-    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3;
-  }
-  return buf;
+// a light echo (much cheaper than a big reverb): each repeat is softer and duller
+function echo() {
+  const input = ctx.createGain();
+  const delay = ctx.createDelay();
+  const feedback = ctx.createGain();
+  const dull = ctx.createBiquadFilter();
+  const wet = ctx.createGain();
+  delay.delayTime.value = 0.28;
+  feedback.gain.value = 0.3;
+  dull.type = 'lowpass';
+  dull.frequency.value = 2200;
+  wet.gain.value = 0.25;
+  input.connect(delay).connect(dull).connect(feedback).connect(delay);
+  dull.connect(wet).connect(ctx.destination);
+  return input;
 }
 
 function updateButton() {

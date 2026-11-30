@@ -7,7 +7,7 @@ What the page does:
 
 - Asks for the visitor's name once (they type it), then the envelope comes down and waits for a tap
 - Records who opened it (`/api/track`) and who will come (`/api/rsvp`)
-- Plays a Khmer-style tune with a soft choir after the envelope is tapped (mute button in the corner)
+- Plays a soft Khmer-style tune after the envelope is tapped (mute button in the corner)
 - Countdown, "add to calendar" and share buttons
 - `/admin.html` shows the results (password protected)
 
@@ -55,7 +55,7 @@ To check the page on your computer first, run `vercel dev` (see "Local developme
 | `js/calendar.js` | "Add to calendar" and "Share" buttons |
 | `js/calendar-links.js` | Builds the Google / Outlook links and the `.ics` file (also used by `api/ics.js`) |
 | `js/music.js` | The tune and the music player (volume, 3-minute stop, mute button) |
-| `js/instruments.js` | The sounds: roneat, khim, chhing, skor and the choir |
+| `js/instruments.js` | The sounds: roneat, khim, chhing and skor |
 | `js/effects.js` | Falling feathers, confetti, sparkles, cards appearing on scroll |
 | `js/ui.js` | Small shared helpers (icons, the toast message) |
 | `js/api.js` | Sends opens and answers to the server |
@@ -135,9 +135,9 @@ The event has a reminder 1 hour before (`reminderMinutes` in `meeting.js`).
 ## Music
 
 The default tune is a short Khmer-style melody written for this page, in the five-note scale (C D E G A).
-The browser plays it with the Web Audio API: the melody sounds like a roneat (wooden xylophone, played in octaves with rolls on long notes),
-with a khim (hammered dulcimer) underneath, chhing (small cymbals) and skor (drum) keeping time, and a soft wordless "aah" choir, like angels singing.
-When the seal breaks, a khim sweep plays and the choir swells. The choir is synthesized, so it has no words: each note is sung by three slightly out-of-tune "singers" who slide into the note and grow a vibrato, with a soft throat tone, a little breath, and five vowel resonances for soprano and alto "aah". Change `CHOIR_VOL` in `js/instruments.js` to make it louder or softer.
+The browser plays it with the Web Audio API: the melody sounds like a roneat (wooden xylophone, played in octaves),
+with a khim (hammered dulcimer) underneath, and chhing (small cymbals) and skor (drum) keeping time. A khim sweep plays when the seal breaks.
+It is kept light so it plays smoothly on phones: few tones per note, a simple echo instead of a big reverb, and a soft filter on top.
 There is no audio file and no copyright issue. It fades in quietly (volume 0.3), stops after 3 minutes, and starts muted for people who turn on "reduce motion".
 
 To change the tune, edit `MELODY` (notes as MIDI numbers, with lengths in beats; one loop is 8 bars of 4 beats) and `ROOTS` (one khim note per bar) in `js/music.js`.
