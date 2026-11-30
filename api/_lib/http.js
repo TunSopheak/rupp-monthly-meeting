@@ -40,6 +40,18 @@ export function cleanText(value, max) {
   return text.length <= max ? text : null;
 }
 
+// a typed name: 2–60 characters. Khmer keyboards often put an invisible
+// zero-width space between words, so treat it like a normal space.
+export function cleanName(value) {
+  const name = cleanText(typeof value === 'string' ? value.replace(/​/g, ' ').replace(/﻿/g, '') : value, 60);
+  return name && name.length >= 2 ? name : null;
+}
+
+// same person even if typed with different spaces or capital letters
+export function nameKey(name) {
+  return name.normalize('NFC').toLowerCase();
+}
+
 // simple per-IP limit: `limit` requests per minute for each route
 export async function tooMany(request, name, limit) {
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim()
