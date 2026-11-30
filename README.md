@@ -5,46 +5,66 @@ Live at https://rupp-monthly-meeting.vercel.app. Vercel deploys automatically on
 
 What the page does:
 
-- Asks for the visitor's name once (they type it), then opens the envelope
+- Asks for the visitor's name once (they type it), then the envelope comes down and waits for a tap
 - Records who opened it (`/api/track`) and who will come (`/api/rsvp`)
-- Plays a soft music box tune after the envelope is tapped (🔊/🔇 button in the corner)
+- Plays a Khmer-style tune with a soft choir after the envelope is tapped (mute button in the corner)
 - Countdown, "add to calendar" and share buttons
 - `/admin.html` shows the results (password protected)
 
-## Files
-
-| File | What it is |
-| --- | --- |
-| `index.html` | The notice page (HTML, CSS and JS in one file) |
-| `meeting.js` | **The meeting details**: ID, title, start/end time, place, calendar description |
-| `admin.html` | Results page for the organiser |
-| `api/` | Vercel Functions: `track`, `rsvp`, `admin`, `ics` |
-| `assets/og-image.png` | The picture Telegram shows in the link preview |
-| `scripts/` | Makes the preview picture and icons (not deployed) |
-
 ## Every month: change the meeting
 
-1. **`meeting.js`**: update the `MEETING` object:
-   - `id`: the meeting date, e.g. `'2027-01-10'`. All data is saved under `meeting:<id>`, so a new ID starts with empty results.
-   - `title`, `start`, `end` (Phnom Penh time, keep the `+07:00`), `location`, `description`
-   - The countdown, the Google/Outlook links and `/meeting.ics` all read from this, so you only change it here.
-2. **`index.html`**: update the text people read:
-   - The info cards (date, time, place, facilitators)
-   - The agenda list (`<ol class="agenda">`)
-   - The envelope label (`ប្រជុំខែធ្នូ ✨`) and the signing date (`ភ្នំពេញ ថ្ងៃទី...`)
-   - `<title>`, `description`, `og:title`, `og:description`, `twitter:title`, `twitter:description`
-3. **Preview picture**: edit the text in `scripts/og-image.html`, then run:
+You only edit **one file**: `meeting.js`.
+
+1. Open `meeting.js` and change the values:
+   - `id`: the meeting date, e.g. `'2027-01-10'`. Results are saved under this id, so a new id starts with empty results.
+   - `start`, `end`: Phnom Penh time, keep the `+07:00`. The countdown and calendar use these.
+   - `letter`: the text on the letter (heading, date, time, place, facilitators, agenda, signing date...).
+     Add or remove agenda items by adding or removing lines in the `agenda` list.
+   - `calendar`: the title, place and description of the calendar event.
+   - `preview`: the text for the Telegram link preview and the preview picture.
+2. Update the link preview (page title, preview text and `assets/og-image.png`):
    ```bash
-   node scripts/make-images.mjs
+   npm run update-preview
    ```
-   It uses the Chrome already on your computer (set `CHROME_PATH` if it can't find it). Open `assets/og-image.png` and check that the Khmer text looks right.
-4. Push:
+   It uses the Chrome already on your computer (set `CHROME_PATH` if it can't find it).
+   Open `assets/og-image.png` and check that the Khmer text looks right.
+3. Push:
    ```bash
    git add .
    git commit -m "Meeting notice for 10 Jan 2027"
    git push
    ```
-5. Refresh the Telegram preview (see below) before you send the link.
+4. Refresh the Telegram preview (see below) before you send the link.
+
+To check the page on your computer first, run `vercel dev` (see "Local development" below) and open http://localhost:3000.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `meeting.js` | **Everything that changes each month** |
+| `index.html` | The notice page (markup only) |
+| `admin.html` | Results page for the organiser |
+| `css/main.css` | Styles for the notice page, in sections: sky, envelope, name step, letter, RSVP, music, calendar popup |
+| `css/admin.css` | Styles for the results page |
+| `js/main.js` | Starts the notice page and says what happens when the envelope opens |
+| `js/letter.js` | Puts the text from `meeting.js` into the page, and the countdown |
+| `js/name.js` | The "type your name" step |
+| `js/envelope.js` | The envelope: tilt, press and the opening animation |
+| `js/rsvp.js` | The "will you come?" card |
+| `js/calendar.js` | "Add to calendar" and "Share" buttons |
+| `js/calendar-links.js` | Builds the Google / Outlook links and the `.ics` file (also used by `api/ics.js`) |
+| `js/music.js` | The tune and the music player (volume, 3-minute stop, mute button) |
+| `js/instruments.js` | The sounds: roneat, khim, chhing, skor and the choir |
+| `js/effects.js` | Falling feathers, confetti, sparkles, cards appearing on scroll |
+| `js/ui.js` | Small shared helpers (icons, the toast message) |
+| `js/api.js` | Sends opens and answers to the server |
+| `js/admin.js` | The results page |
+| `api/` | Vercel Functions: `track`, `rsvp`, `admin`, `ics` |
+| `scripts/` | `update-preview.mjs` and the preview picture template (not deployed) |
+| `assets/og-image.png` | The picture Telegram shows in the link preview |
+
+Icons are drawn once in an SVG "sprite" at the top of `index.html` (and `admin.html`) and used with `<use href="#i-calendar"/>`.
 
 ### Reset data for a new month
 
@@ -117,16 +137,16 @@ The event has a reminder 1 hour before (`reminderMinutes` in `meeting.js`).
 The default tune is a short Khmer-style melody written for this page, in the five-note scale (C D E G A).
 The browser plays it with the Web Audio API: the melody sounds like a roneat (wooden xylophone, played in octaves with rolls on long notes),
 with a khim (hammered dulcimer) underneath, chhing (small cymbals) and skor (drum) keeping time, and a soft wordless "aah" choir, like angels singing.
-When the seal breaks, a khim sweep plays and the choir swells. The choir is synthesized, so it has no words: each note is sung by three slightly out-of-tune "singers" who slide into the note and grow a vibrato, with a soft throat tone, a little breath, and five vowel resonances for soprano and alto "aah". Change `CHOIR_VOL` to make it louder or softer.
+When the seal breaks, a khim sweep plays and the choir swells. The choir is synthesized, so it has no words: each note is sung by three slightly out-of-tune "singers" who slide into the note and grow a vibrato, with a soft throat tone, a little breath, and five vowel resonances for soprano and alto "aah". Change `CHOIR_VOL` in `js/instruments.js` to make it louder or softer.
 There is no audio file and no copyright issue. It fades in quietly (volume 0.3), stops after 3 minutes, and starts muted for people who turn on "reduce motion".
 
-To change the tune, edit `MELODY` (notes as MIDI numbers, with lengths in beats; one loop is 8 bars of 4 beats) and `ROOTS` (one khim note per bar) in `index.html`.
+To change the tune, edit `MELODY` (notes as MIDI numbers, with lengths in beats; one loop is 8 bars of 4 beats) and `ROOTS` (one khim note per bar) in `js/music.js`.
 
 To use a real track instead:
 
 1. Download a royalty-free track, for example from [Pixabay Music](https://pixabay.com/music/) (free under the [Pixabay Content License](https://pixabay.com/service/license-summary/), no credit needed). Never use a copyrighted song.
 2. Keep it under 1.5 MB (a 1–2 minute mp3 at 96–128 kbps) and save it as `assets/music.mp3`.
-3. In `index.html`, set `const MUSIC_FILE = '/assets/music.mp3';`
+3. In `js/music.js`, set `const MUSIC_FILE = '/assets/music.mp3';`
 4. Write the track name, artist and license link here in the README.
 
 ## Why the link looks trustworthy
