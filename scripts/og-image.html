@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700;900&display=block" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:1200px;height:630px;overflow:hidden;font-family:"Khmer OS Battambang","Battambang",sans-serif;color:#333;
+    background:linear-gradient(140deg,#FFF3E4 0%,#FFE3EC 55%,#E4F0FF 100%);position:relative}
+  .bar{position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(90deg,#F7941D,#F9C021)}
+  .dots span{position:absolute;font-size:34px;opacity:.55}
+  .env{position:absolute;left:70px;top:150px;width:400px;transform:rotate(-6deg);filter:drop-shadow(0 24px 30px rgba(247,148,29,.3))}
+  .text{position:absolute;left:520px;right:60px;top:92px}
+  .badge{display:inline-block;background:#F9C021;color:#333;font-weight:700;font-size:26px;padding:2px 26px;border-radius:999px}
+  h1{font-size:60px;font-weight:900;color:#d9711a;line-height:1.55;margin:14px 0 18px}
+  .row{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:700;line-height:1.7}
+  .row i{font-style:normal;font-size:30px;width:44px}
+  .org{position:absolute;left:520px;bottom:52px;font-size:25px;color:#555;font-weight:700;line-height:1.6}
+  .org small{display:block;font-size:21px;font-weight:400;color:#7a6660}
+</style>
+</head>
+<body>
+  <div class="bar"></div>
+  <div class="dots">
+    <span style="left:40px;top:60px">✨</span>
+    <span style="left:430px;top:80px">🧡</span>
+    <span style="left:90px;top:520px">⭐</span>
+    <span style="left:1110px;top:40px">❄</span>
+    <span style="left:420px;top:540px">✨</span>
+  </div>
+
+  <svg class="env" viewBox="0 0 320 270" xmlns="http://www.w3.org/2000/svg">
+    <defs><clipPath id="c"><rect x="0" y="70" width="320" height="200" rx="22"/></clipPath></defs>
+    <rect x="0" y="70" width="320" height="200" rx="22" fill="#FFC98B"/>
+    <rect x="36" y="0" width="248" height="170" rx="14" fill="#FFF8EF"/>
+    <rect x="70" y="36" width="180" height="14" rx="7" fill="#F7941D" opacity=".85"/>
+    <rect x="70" y="66" width="140" height="12" rx="6" fill="#F9C021"/>
+    <rect x="70" y="92" width="160" height="12" rx="6" fill="#FFD6A0"/>
+    <g clip-path="url(#c)">
+      <path d="M0 80 L160 200 L0 280 Z" fill="#FFB561"/>
+      <path d="M320 80 L160 200 L320 280 Z" fill="#FFB561"/>
+      <path d="M0 280 L160 178 L320 280 Z" fill="#FFA94D"/>
+    </g>
+    <circle cx="160" cy="186" r="32" fill="#e85d82"/>
+    <path d="M160 202 C146 192 143 181 151 177 C155 175 158 177 160 181 C162 177 165 175 169 177 C177 181 174 192 160 202 Z" fill="#fff"/>
+  </svg>
+
+  <div class="text">
+    <span class="badge">លិខិតជូនដំណឹង</span>
+    <h1>ប្រជុំប្រចាំខែធ្នូ ២០២៦</h1>
+    <div class="row"><i>📅</i>ថ្ងៃអាទិត្យ ទី៦ ខែធ្នូ ឆ្នាំ២០២៦</div>
+    <div class="row"><i>⏰</i>ម៉ោង ៨:០០ – ១១:០០ ព្រឹក</div>
+    <div class="row"><i>📍</i>សាកលវិទ្យាល័យភូមិន្ទភ្នំពេញ (RUPP)</div>
+  </div>
+
+  <div class="org">
+    Child's Dream Cambodia · RUPP Scholar Team
+    <small>អង្គការ សម្រេចសុបិនកុមារកម្ពុជា</small>
+  </div>
+</body>
+</html>
