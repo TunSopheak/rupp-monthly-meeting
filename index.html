@@ -64,6 +64,35 @@
   .envelope.opening .env-letter{transform:translateY(-60%)}
   .tap{margin-top:30px;background:#fff;padding:10px 24px;border-radius:999px;font-weight:700;font-size:15px;
     box-shadow:0 6px 18px rgba(0,0,0,.08);color:var(--orange);border:none;font-family:inherit;cursor:pointer;animation:bob 2s ease-in-out infinite .3s}
+  .env-step{display:flex;flex-direction:column;align-items:center;margin:auto 0}
+  .env-step[hidden],.who[hidden]{display:none}
+  .not-me{margin-top:14px;font-size:13px;color:#9a8580;background:none;border:none;font-family:inherit;cursor:pointer;text-decoration:underline}
+
+  /* ---------- "who are you?" step ---------- */
+  .intro{overflow-y:auto;padding:20px 0;justify-content:flex-start}
+  .who{width:min(420px,92vw);margin:auto 0}
+  .who-card{background:rgba(255,255,255,.92);border-radius:28px;padding:22px 18px 16px;text-align:center;
+    box-shadow:0 14px 40px rgba(247,148,29,.18);border:2px solid #fff;animation:pop .6s cubic-bezier(.3,1.4,.5,1)}
+  .who-org{font-size:12.5px;color:#7a6660;margin-bottom:4px}
+  .who-bear{font-size:40px;display:inline-block;animation:wave 2s ease-in-out infinite;transform-origin:70% 80%}
+  .who-title{font-size:19px;font-weight:900;color:#d9711a;margin-bottom:10px}
+  .who-search,.who-other{width:100%;font-family:inherit;font-size:15px;padding:9px 16px;border-radius:999px;border:2px solid var(--peach);
+    background:var(--cream);color:var(--ink);outline:none}
+  .who-search:focus,.who-other:focus{border-color:var(--orange)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0;max-height:38vh;overflow-y:auto;padding:4px}
+  .chip{font-family:inherit;font-size:14.5px;border:2px solid transparent;background:var(--peach);color:var(--navy);border-radius:999px;
+    padding:4px 14px;cursor:pointer;transition:transform .15s, background .15s}
+  .chip small{font-size:11px;opacity:.6;margin-left:4px}
+  .chip:active{transform:scale(.94)}
+  .chip.on{background:var(--orange);color:#fff;border-color:#e07f0c}
+  .chip.other-chip{background:var(--sky)}
+  .chip.other-chip.on{background:#6aa8f0;border-color:#4d90de}
+  .chip[hidden]{display:none}
+  .who-empty{font-size:13.5px;color:#9a8580;width:100%}
+  .who-other{margin-bottom:12px}
+  .who-go{width:100%;font-size:16px;padding:11px}
+  .who-go:disabled{opacity:.45;cursor:default;box-shadow:none}
+  .who-note{font-size:12.5px;color:#7a6660;margin-top:10px;line-height:1.7}
 
   /* ---------- letter page ---------- */
   main{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:36px 18px 70px;display:none}
@@ -157,17 +186,35 @@
 
 <!-- envelope screen -->
 <section class="intro" id="intro">
-  <p class="hello">សួស្តីប្អូនៗ និងបងៗ! <span>អ្នកមានសំបុត្រមួយ</span> 💌</p>
-  <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="ចុចដើម្បីបើកសំបុត្រ">
-    <div class="env-back"></div>
-    <div class="env-letter">ប្រជុំខែធ្នូ ✨</div>
-    <div class="env-front"></div>
-    <div class="env-flap">
-      <svg viewBox="0 0 300 124" preserveAspectRatio="none"><path d="M0 0 H300 L150 124 Z" fill="#FFA94D"/></svg>
+  <!-- step 1: who is opening? -->
+  <div class="who" id="who" hidden>
+    <div class="who-card">
+      <p class="who-org">Child's Dream Cambodia · RUPP Scholar Team</p>
+      <span class="who-bear">🐻</span>
+      <h2 class="who-title">សួស្តី! តើអ្នកជានរណា?</h2>
+      <input class="who-search" id="whoSearch" type="search" placeholder="🔍 ស្វែងរកឈ្មោះរបស់អ្នក..." autocomplete="off" aria-label="ស្វែងរកឈ្មោះ">
+      <div class="chips" id="chips" role="listbox" aria-label="ឈ្មោះសមាជិក"></div>
+      <input class="who-other" id="whoOther" maxlength="60" placeholder="សរសេរឈ្មោះរបស់អ្នក" aria-label="ឈ្មោះរបស់អ្នក" hidden>
+      <button class="btn primary who-go" id="whoGo" disabled>បន្ត 💌</button>
+      <p class="who-note">🔒 ឈ្មោះរបស់អ្នកនឹងត្រូវបានកត់ត្រា ដើម្បីដឹងថាអ្នកបានទទួលដំណឹង</p>
     </div>
-    <div class="seal">🧡</div>
   </div>
-  <button class="tap" id="tapBtn">👆 ចុចដើម្បីបើក</button>
+
+  <!-- step 2: the envelope -->
+  <div class="env-step" id="envStep" hidden>
+    <p class="hello" id="hello">សួស្តីប្អូនៗ និងបងៗ! <span>អ្នកមានសំបុត្រមួយ</span> 💌</p>
+    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="ចុចដើម្បីបើកសំបុត្រ">
+      <div class="env-back"></div>
+      <div class="env-letter">ប្រជុំខែធ្នូ ✨</div>
+      <div class="env-front"></div>
+      <div class="env-flap">
+        <svg viewBox="0 0 300 124" preserveAspectRatio="none"><path d="M0 0 H300 L150 124 Z" fill="#FFA94D"/></svg>
+      </div>
+      <div class="seal">🧡</div>
+    </div>
+    <button class="tap" id="tapBtn">👆 ចុចដើម្បីបើក</button>
+    <button class="not-me" id="notMe"></button>
+  </div>
 </section>
 
 <!-- letter -->
@@ -272,6 +319,115 @@
     floats.appendChild(f);
   }
 
+  const khNum = n => String(n).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d]);
+
+  // who is opening? asked once, then remembered
+  const NAME_KEY = 'rupp:name';
+  const who = document.getElementById('who');
+  const envStep = document.getElementById('envStep');
+  const chipsEl = document.getElementById('chips');
+  const searchEl = document.getElementById('whoSearch');
+  const otherEl = document.getElementById('whoOther');
+  const goBtn = document.getElementById('whoGo');
+  let myName = localStorage.getItem(NAME_KEY);
+  let picked = null;
+
+  function showEnvelope() {
+    who.hidden = true;
+    envStep.hidden = false;
+    const nameEl = document.createElement('span');
+    nameEl.textContent = myName;
+    document.getElementById('hello').replaceChildren('សួស្តី ', nameEl, '! អ្នកមានសំបុត្រមួយ 💌');
+    document.getElementById('notMe').textContent = `មិនមែន ${myName}? ប្តូរឈ្មោះ`;
+  }
+
+  function askName() {
+    envStep.hidden = true;
+    who.hidden = false;
+    if (!chipsEl.children.length) loadMembers();
+  }
+
+  async function loadMembers() {
+    let members = [];
+    try {
+      members = await (await fetch('/members.json')).json();
+    } catch (e) {}
+    members.sort((a, b) => a.year - b.year || a.name.localeCompare(b.name, 'km'));
+    for (const m of members) chipsEl.append(makeChip(m.name, 'ឆ្នាំ' + khNum(m.year)));
+
+    const other = makeChip('ផ្សេងៗ', '', 'other');
+    other.classList.add('other-chip');
+    const empty = document.createElement('p');
+    empty.className = 'who-empty';
+    empty.id = 'whoEmpty';
+    empty.hidden = true;
+    empty.textContent = 'រកមិនឃើញ? ជ្រើស «ផ្សេងៗ» ហើយសរសេរឈ្មោះ';
+    chipsEl.append(empty, other);
+    if (!members.length) pick(other);
+  }
+
+  function makeChip(name, note, value = name) {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'chip';
+    chip.dataset.value = value;
+    chip.dataset.search = name.toLowerCase();
+    chip.setAttribute('role', 'option');
+    chip.append(name);
+    if (note) {
+      const small = document.createElement('small');
+      small.textContent = note;
+      chip.append(small);
+    }
+    chip.addEventListener('click', () => pick(chip));
+    return chip;
+  }
+
+  function pick(chip) {
+    chipsEl.querySelectorAll('.chip').forEach(c => {
+      c.classList.toggle('on', c === chip);
+      c.setAttribute('aria-selected', c === chip);
+    });
+    picked = chip.dataset.value;
+    otherEl.hidden = picked !== 'other';
+    if (picked === 'other') otherEl.focus();
+    updateGo();
+  }
+
+  const chosenName = () => (picked === 'other' ? otherEl.value : picked || '').replace(/\s+/g, ' ').trim();
+  const updateGo = () => { goBtn.disabled = !chosenName(); };
+
+  searchEl.addEventListener('input', () => {
+    const q = searchEl.value.trim().toLowerCase();
+    let shown = 0;
+    chipsEl.querySelectorAll('.chip:not(.other-chip)').forEach(c => {
+      c.hidden = !c.dataset.search.includes(q);
+      if (!c.hidden) shown++;
+    });
+    document.getElementById('whoEmpty').hidden = shown > 0;
+  });
+  otherEl.addEventListener('input', updateGo);
+  otherEl.addEventListener('keydown', e => { if (e.key === 'Enter' && !goBtn.disabled) goBtn.click(); });
+  goBtn.addEventListener('click', () => {
+    myName = chosenName().slice(0, 60);
+    localStorage.setItem(NAME_KEY, myName);
+    showEnvelope();
+  });
+  document.getElementById('notMe').addEventListener('click', askName);
+
+  if (myName) showEnvelope();
+  else askName();
+
+  // tell the organiser this person opened the notice
+  function trackOpen() {
+    fetch('/api/track', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: myName, at: new Date().toISOString(), ua: navigator.userAgent }),
+      keepalive: true
+    }).catch(() => {});
+  }
+
   // open the envelope
   const envelope = document.getElementById('envelope');
   const intro = document.getElementById('intro');
@@ -281,6 +437,7 @@
   function openLetter() {
     if (opened) return;
     opened = true;
+    trackOpen();
     envelope.classList.add('opening');
     setTimeout(burst, 700);
     setTimeout(() => {
@@ -312,7 +469,6 @@
 
   // countdown to the meeting start
   const start = new Date(MEETING.start).getTime();
-  const khNum = n => String(n).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d]);
   function tick() {
     const left = start - Date.now();
     if (left <= 0) {
