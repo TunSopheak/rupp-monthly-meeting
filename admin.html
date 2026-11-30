@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>លទ្ធផល · RUPP Scholar Team</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#F7941D; --yellow:#F9C021; --navy:#333333;
+    --peach:#FFE9D2; --pink:#FFD6E0; --mint:#D8F3E8; --sky:#DCEBFF; --cream:#FFF8EF;
+    --ink:#4a3a35;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Khmer OS Battambang","Battambang",sans-serif;color:var(--ink);line-height:1.8;
+    background:linear-gradient(160deg,#FFF3E4 0%,#FFF0F4 60%,#EEF5FF 100%);background-attachment:fixed;min-height:100vh}
+  .wrap{max-width:900px;margin:0 auto;padding:22px 14px 60px}
+  [hidden]{display:none!important}
+
+  header{text-align:center;margin-bottom:16px}
+  header h1{font-size:21px;font-weight:900;color:#d9711a}
+  header p{font-size:13px;color:#7a6660}
+
+  .card{background:#fff;border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 8px 24px rgba(247,148,29,.1)}
+  .card h2{font-size:16px;font-weight:900;color:var(--navy);margin-bottom:8px}
+
+  .login{max-width:340px;margin:40px auto;text-align:center}
+  .login .ic{font-size:40px}
+  input[type=password]{width:100%;font-family:inherit;font-size:16px;padding:10px 16px;border-radius:999px;border:2px solid var(--peach);
+    background:var(--cream);outline:none;margin:10px 0}
+  input[type=password]:focus{border-color:var(--orange)}
+  .err{color:#d6336c;font-size:13.5px;min-height:1.8em}
+
+  .btn{font-family:inherit;font-weight:700;font-size:14px;border:none;border-radius:999px;padding:8px 16px;cursor:pointer;
+    background:#fff;color:var(--orange);box-shadow:0 4px 12px rgba(0,0,0,.07);transition:transform .15s}
+  .btn:active{transform:scale(.95)}
+  .btn.primary{background:var(--orange);color:#fff}
+  .login .btn{width:100%;padding:10px}
+  .tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px}
+
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:6px}
+  .stat{border-radius:18px;padding:10px 8px;text-align:center}
+  .stat b{display:block;font-size:26px;font-weight:900;line-height:1.4;color:var(--navy)}
+  .stat small{font-size:12.5px}
+  .s1{background:var(--sky)} .s2{background:var(--peach)} .s3{background:var(--mint)} .s4{background:var(--pink)} .s5{background:#FFF3C4}
+  .extra-note{text-align:center;font-size:12.5px;color:#7a6660;margin-bottom:14px}
+
+  .remind{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .remind .card{margin:0;border:2px solid #FFE1A8;background:#FFFBF2}
+  .names{display:flex;flex-wrap:wrap;gap:6px}
+  .names span{background:#fff;border-radius:999px;padding:1px 12px;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+  .names .none{background:none;box-shadow:none;color:#4caf7a;font-weight:700;padding:0}
+
+  .table-wrap{overflow-x:auto;margin:0 -16px;padding:0 16px}
+  table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+  th{text-align:left;font-size:12.5px;color:#7a6660;font-weight:700;padding:6px 8px;border-bottom:2px solid var(--peach);white-space:nowrap}
+  td{padding:7px 8px;border-bottom:1px solid #f5ebe2;vertical-align:top}
+  td:first-child,th:first-child{position:sticky;left:0;background:#fff;font-weight:700}
+  tr.extra td:first-child::after{content:" · ក្រៅបញ្ជី";font-weight:400;font-size:11.5px;color:#9a8580}
+  .yes{color:#2f9e60;font-weight:700} .no{color:#d6336c;font-weight:700} .wait{color:#b08a2e}
+  .muted{color:#b9a8a2}
+  .reason{max-width:260px;font-size:13.5px}
+  .nowrap{white-space:nowrap}
+
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;background:var(--navy);color:#fff;padding:8px 18px;
+    border-radius:999px;font-size:14px;font-weight:700;transition:opacity .3s, transform .3s;pointer-events:none}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:640px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .stats .stat:first-child{grid-column:1/-1}
+    .remind{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📊 លទ្ធផលប្រជុំ</h1>
+    <p id="meetingName">Child's Dream Cambodia · RUPP Scholar Team</p>
+  </header>
+
+  <!-- login -->
+  <form class="card login" id="login">
+    <div class="ic">🔐</div>
+    <h2>សម្រាប់អ្នករៀបចំប៉ុណ្ណោះ</h2>
+    <input type="password" id="pw" placeholder="ពាក្យសម្ងាត់" autocomplete="current-password" required>
+    <button class="btn primary" id="loginBtn">ចូល</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+
+  <!-- results -->
+  <section id="dash" hidden>
+    <div class="tools">
+      <button class="btn" id="refresh">🔄 ផ្ទុកឡើងវិញ</button>
+      <button class="btn primary" id="copyBtn">📋 Copy reminder list</button>
+      <button class="btn" id="csvBtn">⬇️ Export CSV</button>
+      <button class="btn" id="logout">🚪 ចេញ</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat s1"><b id="nMembers">0</b><small>សមាជិកសរុប</small></div>
+      <div class="stat s2"><b id="nOpened">0</b><small>បានបើកមើល</small></div>
+      <div class="stat s3"><b id="nYes">0</b><small>✅ នឹងចូលរួម</small></div>
+      <div class="stat s4"><b id="nNo">0</b><small>🙏 មិនអាចចូលរួម</small></div>
+      <div class="stat s5"><b id="nWait">0</b><small>⏳ មិនទាន់ឆ្លើយ</small></div>
+    </div>
+    <p class="extra-note" id="extraNote"></p>
+
+    <div class="remind">
+      <div class="card">
+        <h2>👀 មិនទាន់បើកមើល</h2>
+        <div class="names" id="notOpened"></div>
+      </div>
+      <div class="card">
+        <h2>⏳ មិនទាន់ឆ្លើយ</h2>
+        <div class="names" id="noAnswer"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>👥 សមាជិកទាំងអស់</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ឈ្មោះ</th><th>ឆ្នាំ</th><th>បើក</th><th>បើកដំបូង</th><th>ចំនួនដង</th><th>ចម្លើយ</th><th>មូលហេតុ</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+  import { MEETING } from '/meeting.js';
+
+  const PW_KEY = 'rupp:admin';
+  const $ = id => document.getElementById(id);
+  const khNum = n => String(n).replace(/\d/g, d => '០១២៣៤៥៦៧៨៩'[d]);
+  const time = iso => iso
+    ? new Date(iso).toLocaleString('en-GB', { timeZone: 'Asia/Phnom_Penh', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+    : '';
+  const ERRORS = {
+    wrong_password: 'ពាក្យសម្ងាត់មិនត្រឹមត្រូវ',
+    no_password_set: 'មិនទាន់កំណត់ ADMIN_PASSWORD នៅក្នុង Vercel ទេ',
+    storage_not_connected: 'មិនទាន់ភ្ជាប់ Upstash Redis នៅក្នុង Vercel ទេ',
+    too_many: 'ព្យាយាមច្រើនដងពេក សូមរង់ចាំ ១ នាទី'
+  };
+  let rows = [];
+
+  $('meetingName').textContent = MEETING.title;
+
+  function toast(text) {
+    $('toast').textContent = text;
+    $('toast').classList.add('show');
+    setTimeout(() => $('toast').classList.remove('show'), 2500);
+  }
+
+  function cell(tr, text, cls) {
+    const td = document.createElement('td');
+    td.textContent = text;
+    if (cls) td.className = cls;
+    tr.append(td);
+  }
+
+  // get results + member list, then join them by name
+  async function load(password) {
+    const res = await fetch('/api/admin', { headers: { Authorization: 'Bearer ' + password }, cache: 'no-store' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'server_error');
+    const members = await (await fetch('/members.json', { cache: 'no-store' })).json();
+
+    const known = new Set(members.map(m => m.name));
+    const extras = [...new Set([...Object.keys(data.views), ...Object.keys(data.rsvp)])].filter(n => !known.has(n));
+    rows = [
+      ...members.map(m => ({ name: m.name, year: m.year, extra: false })),
+      ...extras.map(name => ({ name, year: '', extra: true }))
+    ].map(r => ({ ...r, view: data.views[r.name] || null, rsvp: data.rsvp[r.name] || null }));
+
+    render(data);
+  }
+
+  function render(data) {
+    const members = rows.filter(r => !r.extra);
+    const notOpened = members.filter(r => !r.view);
+    const noAnswer = members.filter(r => !r.rsvp);
+
+    $('nMembers').textContent = khNum(members.length);
+    $('nOpened').textContent = khNum(members.length - notOpened.length);
+    $('nYes').textContent = khNum(members.filter(r => r.rsvp?.status === 'yes').length);
+    $('nNo').textContent = khNum(members.filter(r => r.rsvp?.status === 'no').length);
+    $('nWait').textContent = khNum(noAnswer.length);
+
+    const extras = rows.filter(r => r.extra);
+    $('extraNote').textContent = `បើកសរុប ${khNum(data.opens)} ដង (${khNum(data.dailyOpens)} ដងមិនស្ទួនក្នុងមួយថ្ងៃ)`
+      + (extras.length ? ` · ឈ្មោះក្រៅបញ្ជី ${khNum(extras.length)} នាក់` : '');
+
+    for (const [id, list] of [['notOpened', notOpened], ['noAnswer', noAnswer]]) {
+      $(id).replaceChildren(...(list.length
+        ? list.map(r => Object.assign(document.createElement('span'), { textContent: r.name }))
+        : [Object.assign(document.createElement('span'), { className: 'none', textContent: '🎉 គ្រប់គ្នាហើយ!' })]));
+    }
+
+    $('rows').replaceChildren(...rows.map(r => {
+      const tr = document.createElement('tr');
+      if (r.extra) tr.className = 'extra';
+      cell(tr, r.name);
+      cell(tr, r.year ? khNum(r.year) : '');
+      cell(tr, r.view ? '✓' : '✗', r.view ? 'yes' : 'muted');
+      cell(tr, time(r.view?.first), 'nowrap');
+      cell(tr, r.view ? khNum(r.view.opens) : '');
+      if (r.rsvp?.status === 'yes') cell(tr, '✅ ចូលរួម', 'yes');
+      else if (r.rsvp?.status === 'no') cell(tr, '🙏 មិនចូលរួម', 'no');
+      else cell(tr, '⏳ មិនទាន់ឆ្លើយ', 'wait');
+      cell(tr, r.rsvp?.reason || '', 'reason');
+      return tr;
+    }));
+  }
+
+  async function login(password) {
+    $('loginErr').textContent = '';
+    try {
+      await load(password);
+      sessionStorage.setItem(PW_KEY, password);
+      $('login').hidden = true;
+      $('dash').hidden = false;
+    } catch (e) {
+      sessionStorage.removeItem(PW_KEY);
+      $('login').hidden = false;
+      $('dash').hidden = true;
+      $('loginErr').textContent = ERRORS[e.message] || 'មានបញ្ហា សូមព្យាយាមម្តងទៀត';
+    }
+  }
+
+  $('login').addEventListener('submit', e => {
+    e.preventDefault();
+    login($('pw').value);
+  });
+  $('refresh').addEventListener('click', async () => {
+    await login(sessionStorage.getItem(PW_KEY) || '');
+    toast('បានផ្ទុកឡើងវិញ ✨');
+  });
+  $('logout').addEventListener('click', () => {
+    sessionStorage.removeItem(PW_KEY);
+    location.reload();
+  });
+
+  // text to paste in the Telegram group
+  $('copyBtn').addEventListener('click', async () => {
+    const members = rows.filter(r => !r.extra);
+    const list = items => items.map(r => '• ' + r.name).join('\n');
+    const notOpened = members.filter(r => !r.view);
+    const noAnswer = members.filter(r => !r.rsvp);
+    let text = `📌 ${MEETING.title}\n\n`;
+    if (notOpened.length) text += `👀 មិនទាន់បើកមើលលិខិត (${khNum(notOpened.length)})៖\n${list(notOpened)}\n\n`;
+    if (noAnswer.length) text += `⏳ មិនទាន់ឆ្លើយថាចូលរួមឬអត់ (${khNum(noAnswer.length)})៖\n${list(noAnswer)}\n\n`;
+    text += `សូមចុចលីងនេះ ហើយឆ្លើយផង 🙏\n${MEETING.site}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('បានចម្លងរួចហើយ 📋');
+    } catch (e) {
+      prompt('ចម្លងអត្ថបទនេះ៖', text);
+    }
+  });
+
+  // spreadsheet file (with BOM so Excel shows Khmer correctly)
+  $('csvBtn').addEventListener('click', () => {
+    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+    const head = ['name', 'year', 'opened', 'first_opened', 'last_opened', 'open_count', 'rsvp', 'reason', 'answered_at', 'not_in_list'];
+    const lines = rows.map(r => [
+      r.name, r.year, r.view ? 'yes' : 'no', r.view?.first, r.view?.last, r.view?.opens || 0,
+      r.rsvp?.status || '', r.rsvp?.reason, r.rsvp?.at, r.extra ? 'yes' : ''
+    ].map(q).join(','));
+    const csv = '﻿' + [head.join(','), ...lines].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = `meeting-${MEETING.id}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+
+  const saved = sessionStorage.getItem(PW_KEY);
+  if (saved) login(saved);
+</script>
+</body>
+</html>
