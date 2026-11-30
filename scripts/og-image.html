@@ -8,13 +8,13 @@
   body{width:1200px;height:630px;overflow:hidden;font-family:"Khmer OS Battambang","Battambang",sans-serif;color:#333;
     background:linear-gradient(140deg,#FFF3E4 0%,#FFE3EC 55%,#E4F0FF 100%);position:relative}
   .bar{position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(90deg,#F7941D,#F9C021)}
-  .dots span{position:absolute;font-size:34px;opacity:.55}
+  .dots svg{opacity:.7}
   .env{position:absolute;left:70px;top:150px;width:400px;transform:rotate(-6deg);filter:drop-shadow(0 24px 30px rgba(247,148,29,.3))}
   .text{position:absolute;left:520px;right:60px;top:92px}
   .badge{display:inline-block;background:#F9C021;color:#333;font-weight:700;font-size:26px;padding:2px 26px;border-radius:999px}
   h1{font-size:60px;font-weight:900;color:#d9711a;line-height:1.55;margin:14px 0 18px}
   .row{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:700;line-height:1.7}
-  .row i{font-style:normal;font-size:30px;width:44px}
+  .row .ic{width:34px;height:34px;flex:none;fill:none;stroke:#D9821A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .org{position:absolute;left:520px;bottom:52px;font-size:25px;color:#555;font-weight:700;line-height:1.6}
   .org small{display:block;font-size:21px;font-weight:400;color:#7a6660}
 </style>
@@ -22,11 +22,11 @@
 <body>
   <div class="bar"></div>
   <div class="dots">
-    <span style="left:40px;top:60px">✨</span>
-    <span style="left:430px;top:80px">🧡</span>
-    <span style="left:90px;top:520px">⭐</span>
-    <span style="left:1110px;top:40px">❄</span>
-    <span style="left:420px;top:540px">✨</span>
+    <svg style="position:absolute;left:40px;top:60px;width:34px;height:34px" viewBox="0 0 24 24"><path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z" fill="#F9C021"/></svg>
+    <svg style="position:absolute;left:430px;top:80px;width:26px;height:26px" viewBox="0 0 24 24"><path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z" fill="#FFB3C6"/></svg>
+    <svg style="position:absolute;left:90px;top:520px;width:30px;height:30px" viewBox="0 0 24 24"><path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z" fill="#FFD45E"/></svg>
+    <svg style="position:absolute;left:1110px;top:40px;width:28px;height:28px" viewBox="0 0 24 24"><path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z" fill="#F9C021"/></svg>
+    <svg style="position:absolute;left:420px;top:540px;width:24px;height:24px" viewBox="0 0 24 24"><path d="M12 2l2.3 7.7L22 12l-7.7 2.3L12 22l-2.3-7.7L2 12l7.7-2.3z" fill="#F9C021"/></svg>
   </div>
 
   <svg class="env" viewBox="0 0 320 270" xmlns="http://www.w3.org/2000/svg">
@@ -48,9 +48,9 @@
   <div class="text">
     <span class="badge">លិខិតជូនដំណឹង</span>
     <h1>ប្រជុំប្រចាំខែធ្នូ ២០២៦</h1>
-    <div class="row"><i>📅</i>ថ្ងៃអាទិត្យ ទី៦ ខែធ្នូ ឆ្នាំ២០២៦</div>
-    <div class="row"><i>⏰</i>ម៉ោង ៨:០០ – ១១:០០ ព្រឹក</div>
-    <div class="row"><i>📍</i>សាកលវិទ្យាល័យភូមិន្ទភ្នំពេញ (RUPP)</div>
+    <div class="row"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>ថ្ងៃអាទិត្យ ទី៦ ខែធ្នូ ឆ្នាំ២០២៦</div>
+    <div class="row"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>ម៉ោង ៨:០០ – ១១:០០ ព្រឹក</div>
+    <div class="row"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>សាកលវិទ្យាល័យភូមិន្ទភ្នំពេញ (RUPP)</div>
   </div>
 
   <div class="org">
